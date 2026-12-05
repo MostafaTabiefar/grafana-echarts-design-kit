@@ -1,0 +1,26 @@
+<div class='gx gx-bare-marker'><div class='gx-kpis'>{{#each data}}
+<div class='gx-kpi main'><div class='top'><span class='ic'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 7h12l-1 13H7L6 7z'/><path d='M9 7a3 3 0 0 1 6 0'/></svg></span>
+<span class='lb'>Orders<small>count</small></span></div>
+<div class='num'>{{orders}}</div>
+<div class='subs'><div><span>With discount</span><b>{{disc_orders}}</b></div><div><span>Items / order</span><b>{{items_per_order}}</b></div></div></div>
+
+<div class='gx-kpi main'><div class='top'><span class='ic'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 17l6-6 4 4 8-8'/><path d='M15 7h6v6'/></svg></span>
+<span class='lb'>Net revenue<small>thousand $</small></span></div>
+<div class='num'>{{revenue}}</div>
+<div class='subs'><div><span>of gross</span><b>{{net_share}}</b></div><div><span>Per item · $</span><b>{{rev_per_item}}</b></div></div></div>
+
+<div class='gx-kpi'><div class='top'><span class='ic'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 8l-9-5-9 5 9 5 9-5z'/><path d='M3 8v8l9 5 9-5V8'/><path d='M12 13v8'/></svg></span>
+<span class='lb'>Items sold<small>count</small></span></div>
+<div class='num'>{{items}}</div>
+<div class='subs'><div><span>Per order</span><b>{{items_per_order}}</b></div><div><span>Returned</span><b>{{returned}}</b></div></div></div>
+
+<div class='gx-kpi'><div class='top'><span class='ic'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 3h12v18l-3-2-3 2-3-2-3 2V3z'/><path d='M9 8h6'/><path d='M9 12h6'/></svg></span>
+<span class='lb'>AOV<small>$ per order</small></span></div>
+<div class='num'>{{aov}}</div>
+<div class='subs'><div><span>Last week</span><b>{{aov_lw}}</b></div><div><span>Change</span><b>{{aov_delta}}</b></div></div></div>
+
+<div class='gx-kpi'><div class='top'><span class='ic'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M20 12l-8 8-9-9V3h8l9 9z'/><circle cx='7.5' cy='7.5' r='1.5'/></svg></span>
+<span class='lb'>Discount<small>thousand $</small></span></div>
+<div class='num'>{{discount}}</div>
+<div class='subs'><div><span>of gross</span><b>{{disc_share}}</b></div><div><span>Per order · $</span><b>{{disc_avg}}</b></div></div></div>
+{{/each}}</div></div>

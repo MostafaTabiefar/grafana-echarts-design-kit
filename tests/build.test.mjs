@@ -60,3 +60,10 @@ test('ranked-bars colors are [regex, colour] pairs, so no bar silently falls bac
     for (const pair of b.config.colors || []) assert(Array.isArray(pair) && pair.length === 2, `panel ${id}: colors entry ${JSON.stringify(pair)}`);
   }
 });
+test('build output has no CRLF, so a Windows checkout rebuilds byte-identical files', () => {
+  for (const p of assemble().dashboard.panels) {
+    for (const k of ['getOption', 'afterRender', 'content', 'defaultContent']) {
+      assert(!String(p.options[k] ?? '').includes('\r'), `panel ${p.id} options.${k} contains a carriage return`);
+    }
+  }
+});

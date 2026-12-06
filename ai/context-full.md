@@ -1080,8 +1080,8 @@ export function assemble(root = ROOT) {
   const d = structuredClone(spec.dashboard);
   const asset = name => {
     const path = resolve(root, name), rel = relative(root, path);
-    if (rel.startsWith('..') || isAbsolute(rel)) throw new Error('Asset escapes package root.');
-    return readFileSync(path, 'utf8');
+    if (rel.startsWith('..') || isAbsolute(rel)) throw new Error('Asset escapes the repository root.');
+    return readFileSync(path, 'utf8').replace(/\r\n/g, '\n'); // same output on Windows (CRLF checkouts) and Unix
   };
   const css = asset('theme/theme.css');
   const manifest = { dashboardUid: d.uid, panels: [] };

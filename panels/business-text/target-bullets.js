@@ -3,11 +3,23 @@
 // CFG = { metrics: [{ nm: 'Orders', a: 'Actual', t: 'Target', rr: 'Orders' }], good: 90, ok: 70 }
 (() => {
 const CFG = __CFG__;
-const root = context.element && context.element.querySelector('.gx-tg'); if (!root) return;
+if (!context.element || !context.element.querySelector('.gx-tg')) return;
+// Business Text (v6) can re-render the template right after afterRender, swapping .gx-tg for a fresh empty
+// node without calling afterRender again. So paint whichever .gx-tg is current, and keep ONE observer per
+// panel <section> that repaints when the node is replaced (idempotent across refreshes).
+const host = context.element.closest('section') || context.element;
+const mount = (html) => {
+  const paint = () => { const el = host.querySelector('.gx-tg'); if (el && el.__gxHtml !== html) { el.innerHTML = html; el.__gxHtml = html; } };
+  paint();
+  if (typeof MutationObserver === 'undefined') return;
+  if (host.__gxTgObs) host.__gxTgObs.disconnect();
+  host.__gxTgObs = new MutationObserver(paint);
+  host.__gxTgObs.observe(host, { childList: true, subtree: true });
+};
 const rows = context.data || [];
 const num = (v) => (v == null || v === '' ? null : Number(v));
 const fmt = (v) => v == null || !isFinite(v) ? '—' : Math.abs(v) >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : Math.abs(v) >= 1e4 ? (v / 1e3).toFixed(1) + 'K' : Math.round(v).toLocaleString('en-US');
-if (!rows.length) { root.innerHTML = "<div class='gx-empty'>No hourly target for this filter</div>"; return; }
+if (!rows.length) { mount("<div class='gx-empty'>No hourly target for this filter</div>"); return; }
 const label = String(rows[0]['Ach Label'] || '');
 const open = /^until/.test(label);
 const cutH = Number((/until (\d+):00/.exec(label) || [])[1]);
@@ -34,5 +46,5 @@ CFG.metrics.forEach((m) => {
     <div class='sub'>${line3}</div></div></div>`;
 });
 html += `<div class='foot'><span><i class='g'></i>≥ ${CFG.good}%</span><span><i class='u'></i>${CFG.ok}–${CFG.good}%</span><span><i class='b'></i>&lt; ${CFG.ok}%</span><span style='margin-left:auto'>${label || '—'} · tick = 100%</span></div>`;
-root.innerHTML = html;
+mount(html);
 })();

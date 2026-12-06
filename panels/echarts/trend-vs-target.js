@@ -27,15 +27,24 @@ const basis = useRR ? ['Y', 'W', 'PM', 'CM'].map((k, j) => ['yesterday', 'last w
 const u = CFG.u ? ' ' + CFG.u : '';
 const lab = (v) => fmt(v) + u;
 const hmax = Math.max(1, ...act.filter((v) => v != null), ...tgt.filter((v) => v != null));
-const endLabel = (txt, color) => ({ show: true, formatter: txt, color, fontFamily: MONO, fontSize: 11, fontWeight: 600, distance: 6, position: 'right' });
+const endLabel = (txt, color, dy = 0) => ({ show: true, formatter: txt, color, fontFamily: MONO, fontSize: 11, fontWeight: 600, distance: 6, position: 'right', offset: [0, dy] });
 const E = cT.length - 1;
+// the target and RR end labels are two lines each (~30 px): when their end points are closer than that, push the
+// LOWER label down by the overlap (the higher one stays put, so it is never clipped at the top). The y max is
+// estimated with ECharts' own 'nice' rounding for splitNumber 4; the plot height is the panel height minus the grid.
+const hasRR = r != null && pace[E] != null; const tUp = !hasRR || cT[E] >= pace[E];
+const niceUp = (v) => { const e = Math.pow(10, Math.floor(Math.log10(v))), f = v / e; return (f < 1.5 ? 1 : f < 2.5 ? 2 : f < 4 ? 3 : f < 7 ? 5 : 10) * e; };
+const yTop = Math.max(1, ...cT.filter((v) => v != null), ...cA.filter((v) => v != null), ...pace.filter((v) => v != null));
+const yMax = Math.ceil(yTop / niceUp(yTop / 4)) * niceUp(yTop / 4);
+const gapPx = hasRR ? Math.abs(cT[E] - pace[E]) / yMax * Math.max(1, context.panel.chart.getHeight() - 58) : 99;
+const push = Math.max(0, Math.ceil(30 - gapPx));
 const S = [
   { name: 'Per hour', type: 'bar', yAxisIndex: 1, data: act, barWidth: '56%', z: 1,
     itemStyle: { color: 'rgba(255,255,255,.07)', borderRadius: [2, 2, 0, 0] }, emphasis: { itemStyle: { color: 'rgba(56,189,248,.45)' } } },
   { name: 'Target', type: 'line', data: cT, showSymbol: false, z: 2, lineStyle: { color: C.target, width: 1.4, type: [6, 5], opacity: .8 }, itemStyle: { color: C.target },
-    markPoint: { symbol: 'circle', symbolSize: 1, data: [{ coord: [x[E], cT[E]], label: endLabel((open ? 'Day target\n' : 'Target\n') + fmt(cT[E]), C.target) }] } },
+    markPoint: { symbol: 'circle', symbolSize: 1, data: [{ coord: [x[E], cT[E]], label: endLabel((open ? 'Day target\n' : 'Target\n') + fmt(cT[E]), C.target, tUp ? 0 : push) }] } },
   ...(r != null ? [{ name: 'Run rate', type: 'line', data: pace, showSymbol: false, z: 2, lineStyle: { color: C.today, width: 1.2, type: [2, 4], opacity: .7 }, itemStyle: { color: C.today },
-    markPoint: { symbol: 'circle', symbolSize: 1, data: [{ coord: [x[E], pace[E]], label: endLabel('RR\n' + fmt(pace[E]), 'rgba(56,189,248,.85)') }] } }] : []),
+    markPoint: { symbol: 'circle', symbolSize: 1, data: [{ coord: [x[E], pace[E]], label: endLabel('RR\n' + fmt(pace[E]), 'rgba(56,189,248,.85)', tUp ? push : 0) }] } }] : []),
   { name: 'Today', type: 'line', data: cA, showSymbol: false, z: 3, lineStyle: { color: C.today, width: 2.2 }, itemStyle: { color: C.today },
     areaStyle: { color: new context.echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(56,189,248,.18)' }, { offset: 1, color: 'rgba(56,189,248,0)' }]) },
     markLine: open && last >= 0 ? { symbol: 'none', silent: true, lineStyle: { color: 'rgba(255,255,255,.14)', type: 'dashed' },

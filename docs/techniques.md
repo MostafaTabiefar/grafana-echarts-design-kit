@@ -19,6 +19,7 @@
 **Gotchas**
 - Business Text sanitises `content`. Inline `style` and SVG survive, but `<script>` does not, so all JS goes in `afterRender` or `helpers`.
 - `afterRender` runs on **every** refresh, so global listeners must be idempotent: `if (!window.__x) { … }`.
+- Business Text (seen on v6.1 with Grafana 13) can **re-render the template right after `afterRender`**, replacing the node you just filled with a fresh empty one, without calling `afterRender` again. Markup you inject must survive that: look the node up again when you paint, and keep one `MutationObserver` per panel `<section>` that repaints when the node is replaced (see `target-bullets.js`). Offline checks cannot catch this; only a real Grafana can.
 - `context.data` holds the rows of the first frame only. Field names with spaces or `#` are plain object keys.
 - A query with two refIds makes Business Text show a frame picker. Return one frame, or merge the frames in SQL.
 - Fonts loaded with `@import` from Google Fonts may be blocked for some users, so always keep system fallbacks in the font stacks.

@@ -3,6 +3,9 @@
   "1": [
    "p1"
   ],
+  "2": [
+   "static"
+  ],
   "3": [
    "p3"
   ],
@@ -23,6 +26,9 @@
   ],
   "9": [
    "p9"
+  ],
+  "10": [
+   "static"
   ]
  },
  "samples": {
@@ -299,6 +305,11 @@
     71,
     66,
     52
+   ]
+  },
+  "static": {
+   "note": [
+    "panel needs no query data; synthetic placeholder frame"
    ]
   }
  }

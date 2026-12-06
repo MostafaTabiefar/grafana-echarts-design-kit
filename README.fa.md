@@ -110,6 +110,7 @@ node build/build_demo.mjs
 | [`docs/components.md`](docs/components.md) | قرارداد داده، کلیدهای `CFG` و اتصال هر کامپوننت |
 | [`docs/design-system.md`](docs/design-system.md) | توکن‌ها، قواعد بصری و گرید چیدمان |
 | [`docs/techniques.md`](docs/techniques.md) | نحوه‌ی کار هر تکنیک و نکات و مشکلات رایج |
+| [`docs/lessons-learned.md`](docs/lessons-learned.md) | ۳۷ درس آموخته از یک داشبورد زنده‌ی واقعی: به‌روز بودن داده، نیمه‌شب، بازه‌های ناقص، فرمت اعداد و متن کارت‌ها |
 | [`AGENTS.md`](AGENTS.md) | دستورالعمل همه‌ی ابزارهای هوش مصنوعی در یک فایل |
 | [`ai/`](ai/context-lite.md) | کل کیت در قالب یک فایل برای اپ‌های چت، API و مدل‌های محلی |
 

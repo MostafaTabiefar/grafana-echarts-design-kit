@@ -1,12 +1,89 @@
-# Grafana Design Kit: Business Text + ECharts
+<div align="center">
 
-A small design system for **presentation-grade Grafana dashboards**, built from three panel types: Business Text (Handlebars + CSS + JS), Apache ECharts, and the native table. It gives you KPI cards, cumulative-vs-target trends with a run-rate projection, target bullets, donuts with a value legend, ranked bars, in-panel filter tabs, count-up numbers and a freshness pill. A scoped theme restyles Grafana itself only while the dashboard is open.
+# Grafana Design Kit: Business Text + Apache ECharts
 
-**Try it in 2 minutes, with no database:** `python build/build_demo.py`, then import `examples/demo-dashboard.json` and pick a TestData data source. All demo data is synthetic.
+**Presentation-grade Grafana dashboards from three panel types: KPI cards, cumulative-vs-target
+trends with a run-rate projection, target bullets, donuts, ranked bars and in-panel filter tabs,
+with a theme that restyles Grafana only while the dashboard is open.**
 
-## Layout of the demo (1920×1080 kiosk)
+[![Grafana](https://img.shields.io/badge/Grafana-dashboard-F46800?logo=grafana&logoColor=white)](https://grafana.com/docs/grafana/latest/dashboards/)
+[![Apache ECharts](https://img.shields.io/badge/Apache%20ECharts-panels-AA344D?logo=apacheecharts&logoColor=white)](https://grafana.com/grafana/plugins/volkovlabs-echarts-panel/)
+[![Business Text](https://img.shields.io/badge/Business%20Text-Handlebars-7C5CFF)](https://grafana.com/grafana/plugins/marcusolsson-dynamictext-panel/)
+[![No database needed](https://img.shields.io/badge/demo-no%20database%20needed-38BDF8)](#quick-start)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-```
+**English** · [فارسی](README.fa.md)
+
+<img src="assets/screenshots/dashboard.png" alt="Grafana sales dashboard built with the design kit: header with a LIVE freshness pill, filter tabs, five KPI cards, orders and revenue running total vs target with run-rate projection, target attainment bullets, order status donut and ranked bars by channel and category" width="900">
+
+</div>
+
+---
+
+## Why this kit?
+
+Grafana's stat, pie and bar gauge panels are built for monitoring. On a wall screen or in a
+management review, they look like an ops console. This kit replaces them with a small, consistent
+design system built from **three panel types**: Business Text (Handlebars + CSS + JS),
+Apache ECharts, and Grafana's own table.
+
+- **One visual language:** design tokens, one accent colour, one "today" colour, and colours that keep the same meaning in every chart.
+- **Answers, not just numbers:** every trend compares the actual running total with the target and projects the end of the day.
+- **Safe to install:** the theme is scoped to `body.gx-on`, so other dashboards in the same browser tab are not affected.
+- **Robust:** every panel handles empty data and every `afterRender` is idempotent, so a new day or a narrow filter never shows a broken panel.
+
+## Features
+
+| | Component | What it shows |
+|---|---|---|
+| 🔢 | **KPI cards** | Icon, label, big number and two sub-metrics. Numbers that changed since the last refresh count up and flash green or red |
+| 📈 | **Trend vs target** | Cumulative actual vs cumulative target, per-hour bars, a "now" marker, a **run-rate projection** and end-of-line labels instead of a legend |
+| 🎯 | **Target bullets** | Attainment on a 0–125 % track with a 100 % tick and ≥90 / 70–90 / <70 % colour bands |
+| 🍩 | **Donut** | The hero share in the middle and an aligned value + share legend |
+| 📊 | **Ranked bars** | Share bars coloured by meaning, with the long tail folded into "Other (n)" |
+| 🗂️ | **Filter tabs** | Underline tabs inside the dashboard that drive hidden dashboard variables |
+| 🟢 | **Header and freshness pill** | Title, period, filters in effect and a LIVE / late / stale pill driven by the data's lag |
+| 🎨 | **Scoped theme** | Restyles Grafana's own chrome and page background only while this dashboard is open |
+
+## Screenshots
+
+> All screenshots use the synthetic demo data from Grafana's TestData data source.
+
+<table>
+  <tr>
+    <td colspan="2"><img src="assets/screenshots/kpi-cards.png" alt="Grafana KPI cards built with Business Text: orders, net revenue, items sold, average order value and discount, each with two sub-metrics"><p align="center"><b>KPI cards:</b> one Business Text panel draws the whole row</p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/trend-vs-target.png" alt="Apache ECharts chart in Grafana: orders running total vs target with hourly bars, a dashed target line, a dotted run-rate projection and a now marker"><p align="center"><b>Trend vs target:</b> running total, target and run rate</p></td>
+    <td width="50%"><img src="assets/screenshots/target-bullets.png" alt="Grafana target attainment bullets for orders and net revenue with a 100 percent tick, status colours and the run rate by end of day"><p align="center"><b>Target bullets:</b> attainment and run rate per metric</p></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="assets/screenshots/breakdowns.png" alt="Apache ECharts donut of order status with an aligned value and share legend, and ranked bars of orders by channel in Grafana"><p align="center"><b>Breakdowns:</b> donut with a value legend, and ranked bars</p></td>
+  </tr>
+</table>
+
+## Quick start
+
+Try it in about two minutes, with no database:
+
+1. Install the [Business Text](https://grafana.com/grafana/plugins/marcusolsson-dynamictext-panel/) and [Apache ECharts](https://grafana.com/grafana/plugins/volkovlabs-echarts-panel/) panel plugins.
+2. Build the dashboard JSON (or use the one already in [`examples/`](examples/demo-dashboard.json)):
+   ```bash
+   python build/build_demo.py
+   ```
+3. In Grafana, select **Dashboards → New → Import**, upload `examples/demo-dashboard.json` and pick a **TestData** data source.
+4. For the intended look, open it in kiosk mode at 1920×1080.
+
+## Use it on your own data
+
+- **Edit the assets, not the JSON.** The dashboard JSON is a build artifact: change the files in `theme/` and `panels/`, then run the builder again.
+- **Replace the CSV targets with SQL.** Let SQL return **presentation-ready** columns (formatted strings, CSS class names such as `live_cls`) so the templates stay simple.
+- **Share one heavy query** between panels with the `-- Dashboard --` data source.
+- **Rebrand** by changing the `--gx-*` tokens in [`theme/theme.css`](theme/theme.css) and the palette `C` in [`panels/echarts/prelude.js`](panels/echarts/prelude.js).
+
+## Dashboard layout
+
+```text
 ┌ header: title · period · channel · ● LIVE · data to 13:58 ────────────────────────┐ h2
 ├ filter tabs: Period  Today Yesterday This month    Channel  All Web App ─────────┤ h1
 ├ KPI cards ×5 (icon · label · big number · two sub-metrics) ─────────────────────┤ h4
@@ -15,37 +92,77 @@ A small design system for **presentation-grade Grafana dashboards**, built from 
 └ footer: metric definitions ───────────────────────────────────────────────────────┘ h2
 ```
 
-## Contents
+## Repository structure
 
 | Path | What |
 |---|---|
-| `theme/theme.css` | Design tokens (`--gx-*`), Grafana chrome overrides scoped to `body.gx-on`, KPI cards, bullets, tabs, pill, notes |
-| `theme/inject-theme.js` | Header `afterRender`: injects the CSS into `<head>`, toggles `body.gx-on` on SPA navigation, paints the page background, makes "bare" panels transparent |
-| `theme/filters.js` | Underline tabs that drive **hidden** dashboard variables through `locationService.partial` |
-| `theme/countup.js` | Numbers that changed since the last refresh animate and flash green or red |
-| `panels/echarts/prelude.js` | Shared helpers: `F()` and `FB()` frame readers, palette `C`, axis and tooltip styles, `fmt0`, `EMPTY()` |
-| `panels/echarts/trend-vs-target.js` | Cumulative actual vs cumulative target, per-hour bars, NOW marker, run-rate projection, end-of-line labels |
-| `panels/echarts/donut.js` | Donut with the hero share in the middle and an aligned value + share legend |
-| `panels/echarts/ranked-bars.js` | Share bars with colour by meaning, folding the tail into "Other (n)" |
-| `panels/business-text/*.html` | Header, filter bar, KPI cards, footer templates |
-| `panels/business-text/target-bullets.js` | Attainment bullets (0–125 % track, 100 % tick, ≥90 / 70–90 / <70 colour bands) |
-| `build/build_demo.py` | `bt_panel()` / `ec_panel()` factories; assembles assets into dashboard JSON |
-| `examples/` | Built demo dashboard and synthetic samples for offline JS checks |
-| `docs/design-system.md` | Tokens, visual grammar, layout grid |
-| `docs/techniques.md` | How each trick works, with gotchas |
-
-## Working with it
-
-- **Edit assets, not JSON.** The JSON is a build artifact; regenerate it with the builder.
-- Test panel JS offline before importing, with `check_panels.mjs` from the companion repo **grafana-dashboard-workflow**:
-  `node ../grafana-dashboard-workflow/tools/check_panels.mjs examples/demo-dashboard.json examples/samples.demo.json`
-- To use it on real data, swap the CSV targets for SQL. Let SQL return **presentation-ready** columns (formatted strings, CSS class names such as `live_cls`) so the templates stay dumb. Share one heavy query across panels with the `-- Dashboard --` data source.
-- To rebrand, change the tokens in `theme.css` and the palette `C` in `prelude.js`.
-
-Required plugins:
-- [Business Text](https://grafana.com/grafana/plugins/marcusolsson-dynamictext-panel/)
-- [Apache ECharts](https://grafana.com/grafana/plugins/volkovlabs-echarts-panel/)
+| [`theme/theme.css`](theme/theme.css) | Design tokens (`--gx-*`), Grafana chrome overrides scoped to `body.gx-on`, KPI cards, bullets, tabs, pill, notes |
+| [`theme/inject-theme.js`](theme/inject-theme.js) | Header `afterRender`: injects the CSS, toggles `body.gx-on` on navigation, paints the page background, makes "bare" panels transparent |
+| [`theme/filters.js`](theme/filters.js) | Underline tabs that drive **hidden** dashboard variables through `locationService.partial` |
+| [`theme/countup.js`](theme/countup.js) | Numbers that changed since the last refresh animate and flash green or red |
+| [`panels/echarts/prelude.js`](panels/echarts/prelude.js) | Shared helpers: frame readers `F()` and `FB()`, palette `C`, axis and tooltip styles, `fmt0`, `EMPTY()` |
+| [`panels/echarts/trend-vs-target.js`](panels/echarts/trend-vs-target.js) | Cumulative actual vs target, per-hour bars, now marker, run-rate projection, end-of-line labels |
+| [`panels/echarts/donut.js`](panels/echarts/donut.js) | Donut with the hero share in the middle and an aligned legend |
+| [`panels/echarts/ranked-bars.js`](panels/echarts/ranked-bars.js) | Share bars coloured by meaning, tail folded into "Other (n)" |
+| [`panels/business-text/`](panels/business-text/kpi-cards.html) | Header, filter bar, KPI cards and footer templates, and the target bullets |
+| [`build/build_demo.py`](build/build_demo.py) | `bt_panel()` / `ec_panel()` factories that assemble the assets into dashboard JSON |
+| [`examples/`](examples/demo-dashboard.json) | The built demo dashboard and synthetic samples for offline checks |
+| [`docs/design-system.md`](docs/design-system.md) | Tokens, visual grammar and layout grid |
+| [`docs/techniques.md`](docs/techniques.md) | How each trick works, with the gotchas |
 
 ## Use with Claude Code
 
-`.claude/skills/grafana-design-kit/SKILL.md` teaches Claude to build or restyle a dashboard with this kit: which panel type to use for what, the data contract of each component, and the gotchas.
+[`.claude/skills/grafana-design-kit/SKILL.md`](.claude/skills/grafana-design-kit/SKILL.md) teaches
+Claude Code to build or restyle a dashboard with this kit: which component to use for what, the
+data contract of each component, and the rules to follow.
+
+## FAQ
+
+### Which Grafana version does it need?
+
+The demo was tested on Grafana 13.3.2 with Business Text 6.1.0 and Apache ECharts 7.1.0.
+The theme restyles Grafana through stable `data-testid` attributes rather than class names, so it
+keeps working across Grafana upgrades better than CSS that targets generated class names.
+
+### Will the theme change my other dashboards?
+
+No. Grafana is a single-page app, so global CSS would leak into every dashboard opened later in
+the same tab. All chrome overrides are scoped to `body.gx-on`, and the class is removed as soon as
+you navigate away from this dashboard.
+
+### Why Business Text and ECharts instead of the built-in stat and pie panels?
+
+The built-in panels cannot draw a KPI card with two sub-metrics, a running total against a target
+with a projection, or a bullet with status bands. Business Text gives full control of the markup
+for cards and headers, ECharts gives full control of the charts, and the native table stays for
+detail rows.
+
+### Do I need a database to try it?
+
+No. The demo uses Grafana's built-in TestData data source with synthetic CSV data. To use real
+data, replace the CSV targets with SQL queries that return the same columns.
+
+### How is the run-rate projection calculated?
+
+The actual total so far, plus the target of the remaining hours multiplied by the average
+achievement of reference days (yesterday, the same weekday last week, the same day last month and
+the mean of the completed days this month). See [Techniques](docs/techniques.md#run-rate-projection).
+
+### Does it support right-to-left text?
+
+Yes. Text with the `fa` class uses the Vazirmatn font and right-to-left direction, so Persian labels sit next to
+English numbers correctly.
+
+## Contributing
+
+Bug reports and new components are welcome. Open an issue with a screenshot and the Grafana and
+plugin versions, or send a pull request that changes the assets in `theme/` or `panels/` (not the
+built JSON) and passes the offline panel check (`check_panels.mjs` from the companion
+**grafana-dashboard-workflow** repo) on sample data and on empty data.
+
+If this kit helped you build a better dashboard, please give the repository a ⭐ so other Grafana
+users can find it.
+
+## License
+
+Released under the [MIT License](LICENSE).

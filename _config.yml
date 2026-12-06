@@ -1,6 +1,7 @@
 # GitHub Pages settings. Used only when Pages is turned on for this repository
 # (Settings -> Pages -> Deploy from branch: main, / (root)).
 title: Grafana Design Kit — Business Text + Apache ECharts
+tagline: "KPI Cards, Targets & Run Rate"   # short <title> suffix on the home page
 description: >-
   A design kit for presentation-grade Grafana dashboards: KPI cards, cumulative-vs-target
   trends with a run-rate projection, target bullets, donuts and ranked bars built with

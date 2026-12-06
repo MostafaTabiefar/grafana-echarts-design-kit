@@ -38,6 +38,7 @@ The source of truth is the **asset files** in `theme/` and `panels/`. `build/bui
 | `docs/design-system.md` | Choosing colours, sizes, layout and titles |
 | `docs/techniques.md` | Debugging, or when you need to know how a trick works |
 | `docs/validation.md` | Interpreting checker results, and what still needs a real Grafana |
+| `docs/lessons-learned.md` | Building a dashboard that refreshes on its own, compares with a reference day, or is watched on a screen: freshness, partial buckets, midnight, number formats, card wording |
 | `build/demo-spec.json` | Layout, variables, synthetic data and the asset binding of every demo panel |
 | `build/build_demo.mjs` | How assets become panels: placeholder filling, samples, manifest |
 | `panels/echarts/*.js` | ECharts components. `prelude.js` is put in front of every one of them |
@@ -106,6 +107,11 @@ To put a dashboard on a live Grafana, use a preview-and-approval workflow (the s
 - Restyling Grafana through its CSS class names. They change between versions, so use `data-testid` selectors (see `docs/techniques.md`).
 - Loading fonts from the internet without system fallbacks.
 - Claiming that the demo's filter tabs filter its data. They set variables; the demo's static CSV doesn't change.
+- Showing the clock as the freshness time. Cut today and the reference day at the newest row of the source (`docs/lessons-learned.md` 10–12).
+- Drawing the running, half-filled bucket in a sparkline or stacked area, where it reads as a drop, or plotting a running total at the start of its bucket.
+- Generic global names (`window.PULSE`) in panel JS. Two components overwrite each other; prefix every global with its component.
+- Dynamic category labels as declared query columns. Return long rows (`time, label, value`) and pivot in `getOption`.
+- Colouring a status from the raw value when the shown value is rounded (99.8 % shown as 100 % must be green).
 
 #### When you are done
 

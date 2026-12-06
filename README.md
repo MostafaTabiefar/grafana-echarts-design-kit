@@ -117,6 +117,7 @@ Try it in about two minutes, with no database:
 | [`docs/design-system.md`](docs/design-system.md) | Tokens, visual grammar and layout grid |
 | [`docs/techniques.md`](docs/techniques.md) | How each trick works, with the gotchas |
 | [`docs/validation.md`](docs/validation.md) | What the offline checks cover, and what still needs a real Grafana |
+| [`docs/lessons-learned.md`](docs/lessons-learned.md) | 37 lessons from a live production dashboard: freshness, midnight, partial buckets, number formats, card wording |
 | [`AGENTS.md`](AGENTS.md) | Instructions for every AI tool, in one file |
 | [`ai/`](ai/context-lite.md) | The kit packed into single files for chat apps, APIs and local models |
 

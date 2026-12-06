@@ -1,316 +1,321 @@
 {
- "panels": {
-  "1": [
-   "p1"
-  ],
-  "2": [
-   "static"
-  ],
-  "3": [
-   "p3"
-  ],
-  "4": [
-   "p4"
-  ],
-  "5": [
-   "p4"
-  ],
-  "6": [
-   "p4"
-  ],
-  "7": [
-   "p7"
-  ],
-  "8": [
-   "p8"
-  ],
-  "9": [
-   "p9"
-  ],
-  "10": [
-   "static"
-  ]
- },
- "samples": {
-  "p1": {
-   "filter": [
-    "Today"
-   ],
-   "period": [
-    "Jan 15"
-   ],
-   "channel": [
-    "All"
-   ],
-   "live_cls": [
-    null
-   ],
-   "live_txt": [
-    "LIVE"
-   ],
-   "data_to": [
-    "13:58"
-   ],
-   "tip": [
-    "data lag 2 min"
-   ]
+  "panels": {
+    "1": [
+      "panel-1-A"
+    ],
+    "2": [
+      "panel-2-layout"
+    ],
+    "3": [
+      "panel-3-A"
+    ],
+    "4": [
+      "panel-4-A"
+    ],
+    "5": [
+      "panel-4-A"
+    ],
+    "6": [
+      "panel-4-A"
+    ],
+    "7": [
+      "panel-7-A"
+    ],
+    "8": [
+      "panel-8-A"
+    ],
+    "9": [
+      "panel-9-A"
+    ],
+    "10": [
+      "panel-10-layout"
+    ]
   },
-  "p3": {
-   "orders": [
-    "1,184"
-   ],
-   "disc_orders": [
-    412
-   ],
-   "items_per_order": [
-    2.31
-   ],
-   "revenue": [
-    49.2
-   ],
-   "net_share": [
-    "91.4%"
-   ],
-   "rev_per_item": [
-    18.0
-   ],
-   "items": [
-    "2,735"
-   ],
-   "returned": [
-    37
-   ],
-   "aov": [
-    41.6
-   ],
-   "aov_lw": [
-    39.8
-   ],
-   "aov_delta": [
-    "+4.5%"
-   ],
-   "discount": [
-    4.1
-   ],
-   "disc_share": [
-    "7.7%"
-   ],
-   "disc_avg": [
-    3.5
-   ]
-  },
-  "p4": {
-   "Hour": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12,
-    13,
-    14,
-    15,
-    16,
-    17,
-    18,
-    19,
-    20,
-    21,
-    22,
-    23
-   ],
-   "Actual": [
-    28,
-    18,
-    12,
-    8,
-    7,
-    10,
-    21,
-    48,
-    75,
-    93,
-    97,
-    96,
-    108,
-    116,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ],
-   "Target": [
-    30,
-    18,
-    12,
-    9,
-    9,
-    12,
-    24,
-    48,
-    72,
-    96,
-    114,
-    120,
-    126,
-    120,
-    114,
-    108,
-    108,
-    114,
-    126,
-    144,
-    156,
-    150,
-    108,
-    60
-   ],
-   "Revenue": [
-    1245,
-    713,
-    427,
-    300,
-    312,
-    462,
-    992,
-    1943,
-    2646,
-    3223,
-    3861,
-    4484,
-    5147,
-    4934,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ],
-   "Revenue Target": [
-    1245,
-    747,
-    498,
-    374,
-    374,
-    498,
-    996,
-    1992,
-    2988,
-    3984,
-    4731,
-    4980,
-    5229,
-    4980,
-    4731,
-    4482,
-    4482,
-    4731,
-    5229,
-    5976,
-    6474,
-    6225,
-    4482,
-    2490
-   ],
-   "Ach Label": [
-    "until 14:00",
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  "p7": {
-   "Status": [
-    "delivered",
-    "processing",
-    "pending",
-    "cancelled"
-   ],
-   "Orders": [
-    812,
-    221,
-    96,
-    55
-   ]
-  },
-  "p8": {
-   "Channel": [
-    "App",
-    "Web",
-    "Partner",
-    "Marketplace"
-   ],
-   "Orders": [
-    640,
-    402,
-    88,
-    54
-   ]
-  },
-  "p9": {
-   "Category": [
-    "Electronics",
-    "Home",
-    "Fashion",
-    "Beauty",
-    "Books",
-    "Toys",
-    "Sports",
-    "Garden"
-   ],
-   "Orders": [
-    301,
-    244,
-    198,
-    160,
-    92,
-    71,
-    66,
-    52
-   ]
-  },
-  "static": {
-   "note": [
-    "panel needs no query data; synthetic placeholder frame"
-   ]
+  "samples": {
+    "panel-1-A": {
+      "filter": [
+        "Today"
+      ],
+      "period": [
+        "Jan 15"
+      ],
+      "channel": [
+        "All"
+      ],
+      "live_cls": [
+        null
+      ],
+      "live_txt": [
+        "LIVE"
+      ],
+      "data_to": [
+        "13:58"
+      ],
+      "tip": [
+        "data lag 2 min"
+      ]
+    },
+    "panel-2-layout": {
+      "_layout": [
+        1
+      ]
+    },
+    "panel-3-A": {
+      "orders": [
+        "1,184"
+      ],
+      "disc_orders": [
+        412
+      ],
+      "items_per_order": [
+        2.31
+      ],
+      "revenue": [
+        49.2
+      ],
+      "net_share": [
+        "91.4%"
+      ],
+      "rev_per_item": [
+        18
+      ],
+      "items": [
+        "2,735"
+      ],
+      "returned": [
+        37
+      ],
+      "aov": [
+        41.6
+      ],
+      "aov_lw": [
+        39.8
+      ],
+      "aov_delta": [
+        "+4.5%"
+      ],
+      "discount": [
+        4.1
+      ],
+      "disc_share": [
+        "7.7%"
+      ],
+      "disc_avg": [
+        3.5
+      ]
+    },
+    "panel-4-A": {
+      "Hour": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "Actual": [
+        28,
+        18,
+        12,
+        8,
+        7,
+        10,
+        21,
+        48,
+        75,
+        93,
+        97,
+        96,
+        108,
+        116,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "Target": [
+        30,
+        18,
+        12,
+        9,
+        9,
+        12,
+        24,
+        48,
+        72,
+        96,
+        114,
+        120,
+        126,
+        120,
+        114,
+        108,
+        108,
+        114,
+        126,
+        144,
+        156,
+        150,
+        108,
+        60
+      ],
+      "Revenue": [
+        1245,
+        713,
+        427,
+        300,
+        312,
+        462,
+        992,
+        1943,
+        2646,
+        3223,
+        3861,
+        4484,
+        5147,
+        4934,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "Revenue Target": [
+        1245,
+        747,
+        498,
+        374,
+        374,
+        498,
+        996,
+        1992,
+        2988,
+        3984,
+        4731,
+        4980,
+        5229,
+        4980,
+        4731,
+        4482,
+        4482,
+        4731,
+        5229,
+        5976,
+        6474,
+        6225,
+        4482,
+        2490
+      ],
+      "Ach Label": [
+        "until 14:00",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "panel-7-A": {
+      "Status": [
+        "delivered",
+        "processing",
+        "pending",
+        "cancelled"
+      ],
+      "Orders": [
+        812,
+        221,
+        96,
+        55
+      ]
+    },
+    "panel-8-A": {
+      "Channel": [
+        "App",
+        "Web",
+        "Partner",
+        "Marketplace"
+      ],
+      "Orders": [
+        640,
+        402,
+        88,
+        54
+      ]
+    },
+    "panel-9-A": {
+      "Category": [
+        "Electronics",
+        "Home",
+        "Fashion",
+        "Beauty",
+        "Books",
+        "Toys",
+        "Sports",
+        "Garden"
+      ],
+      "Orders": [
+        301,
+        244,
+        198,
+        160,
+        92,
+        71,
+        66,
+        52
+      ]
+    },
+    "panel-10-layout": {
+      "_layout": [
+        1
+      ]
+    }
   }
- }
 }

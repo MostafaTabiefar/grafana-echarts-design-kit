@@ -1,0 +1,9 @@
+---
+description: Grafana ECharts design kit (gx) - project rules
+alwaysApply: true
+---
+
+Follow AGENTS.md at the repository root. It is the single source of truth for every AI tool in this repository. Read docs/components.md before building or changing a panel.
+
+@AGENTS.md
+@docs/components.md

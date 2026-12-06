@@ -1,6 +1,19 @@
+# secrets
 .env
-__pycache__/
+.env.*
+!.env.example
+.mcp.json
+# real dashboards, samples and screenshots stay local
+work/
+backups/
+screenshots/
 *.png
 !docs/*.png
 !assets/*.png
 !assets/screenshots/*.png
+# tool output
+node_modules/
+__pycache__/
+*.log
+*.zip
+*.tmp

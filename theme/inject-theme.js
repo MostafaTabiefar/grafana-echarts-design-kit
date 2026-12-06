@@ -8,12 +8,14 @@
 { // Grafana chrome is restyled only while THIS dashboard is open: body.gx-on follows the URL,
   // so the overrides don't leak into other dashboards opened later in the same tab (Grafana is a SPA)
   const P = window.__gxPaths || (window.__gxPaths = new Set());
-  P.add(location.pathname.split('/').slice(0, 3).join('/'));            // "/d/<uid>"
+  // Keep the installation subpath AND exact dashboard UID; /grafana/d must not match every dashboard.
+  const route = location.pathname.match(/^(.*?\/d(?:-solo)?\/[^/]+)(?:\/|$)/);
+  if (route) P.add(route[1]);
   const on = (p) => [...P].some((x) => p === x || p.startsWith(x + '/'));
   document.body.classList.toggle('gx-on', on(location.pathname));
   if (!window.__gxNav) {
     try {
-      context.grafana.locationService.getHistory().listen((l) => document.body.classList.toggle('gx-on', on((l && l.pathname) || location.pathname)));
+      context.grafana.locationService.getHistory().listen((l) => document.body.classList.toggle('gx-on', on(l?.location?.pathname || l?.pathname || location.pathname)));
       window.__gxNav = true;
     } catch (e) { /* older runtime: the class stays until reload */ }
   }

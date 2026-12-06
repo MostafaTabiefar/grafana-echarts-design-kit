@@ -17,7 +17,8 @@ let s = 0; const cA = act.map((v, i) => { if (i > last) return null; s += v || 0
 let t = 0; const cT = tgt.map((v) => { t += v || 0; return t; });
 // RR = actual through the completed hours + remaining target x average achievement of reference days;
 // falls back to today's own attainment so far when no reference achievement is supplied
-const base = open ? last - 1 : -1;
+// Actuals are null for incomplete hours, so `last` itself is the last completed hour.
+const base = open ? last : -1;
 const useRR = open && rrA != null && isFinite(rrA) && rrA > 0;
 const r = useRR ? rrA : base >= 0 && cT[base] > 0 ? cA[base] / cT[base] : null;
 const a0 = base >= 0 ? cA[base] : 0, t0 = base >= 0 ? cT[base] : 0;

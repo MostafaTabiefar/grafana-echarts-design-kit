@@ -4,13 +4,20 @@ title: Grafana Design Kit — Business Text + Apache ECharts
 description: >-
   A design kit for presentation-grade Grafana dashboards: KPI cards, cumulative-vs-target
   trends with a run-rate projection, target bullets, donuts and ranked bars built with
-  Business Text (Handlebars) and Apache ECharts, plus a scoped theme.
+  Business Text (Handlebars) and Apache ECharts, plus a scoped theme. Works with
+  any AI agent: Claude Code, OpenAI Codex / ChatGPT, Gemini, Cursor, Copilot.
 lang: en
 defaults:
   - scope:
       path: ""
     values:
       image: /assets/social-preview.png   # og:image / twitter:image for every page
+include:     # Jekyll skips dot folders by default; publish the skill pages too
+  - .claude
+  - .agents
+exclude:     # these hold Handlebars {{…}} that Liquid would mangle; read them on GitHub
+  - ai
+  - docs/components.md
 theme: jekyll-theme-cayman
 plugins:
   - jekyll-seo-tag

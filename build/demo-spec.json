@@ -1,0 +1,581 @@
+{
+  "dashboard": {
+    "title": "gx design kit · demo",
+    "uid": "gx-design-kit-demo",
+    "editable": true,
+    "graphTooltip": 1,
+    "schemaVersion": 39,
+    "time": {
+      "from": "now/d",
+      "to": "now"
+    },
+    "refresh": "",
+    "tags": [
+      "design-kit",
+      "demo"
+    ],
+    "templating": {
+      "list": [
+        {
+          "name": "ds",
+          "label": "TestData",
+          "type": "datasource",
+          "query": "grafana-testdata-datasource",
+          "hide": 0
+        },
+        {
+          "name": "period",
+          "type": "custom",
+          "hide": 2,
+          "query": "today,yesterday,month",
+          "includeAll": false,
+          "multi": false,
+          "current": {
+            "text": "today",
+            "value": "today"
+          },
+          "options": []
+        },
+        {
+          "name": "channel",
+          "type": "custom",
+          "hide": 2,
+          "query": "web,app",
+          "includeAll": true,
+          "multi": false,
+          "current": {
+            "text": "$__all",
+            "value": "$__all"
+          },
+          "options": []
+        }
+      ]
+    },
+    "panels": [
+      {
+        "id": 1,
+        "type": "marcusolsson-dynamictext-panel",
+        "title": "",
+        "description": "",
+        "gridPos": {
+          "x": 0,
+          "y": 0,
+          "w": 24,
+          "h": 2
+        },
+        "datasource": {
+          "type": "grafana-testdata-datasource",
+          "uid": "${ds}"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "grafana-testdata-datasource",
+              "uid": "${ds}"
+            },
+            "scenarioId": "csv_content",
+            "csvContent": "filter,period,channel,live_cls,live_txt,data_to,tip\nToday,Jan 15,All,,LIVE,13:58,data lag 2 min"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {},
+          "overrides": []
+        },
+        "options": {
+          "contentPartials": [],
+          "editor": {
+            "format": "none",
+            "language": "html"
+          },
+          "editors": [],
+          "externalStyles": [],
+          "helpers": "",
+          "renderMode": "allRows",
+          "status": "",
+          "styles": "",
+          "wrap": false
+        }
+      },
+      {
+        "id": 2,
+        "type": "marcusolsson-dynamictext-panel",
+        "title": "",
+        "description": "",
+        "gridPos": {
+          "x": 0,
+          "y": 2,
+          "w": 24,
+          "h": 1
+        },
+        "datasource": null,
+        "targets": [],
+        "fieldConfig": {
+          "defaults": {},
+          "overrides": []
+        },
+        "options": {
+          "contentPartials": [],
+          "editor": {
+            "format": "none",
+            "language": "html"
+          },
+          "editors": [],
+          "externalStyles": [],
+          "helpers": "",
+          "renderMode": "allRows",
+          "status": "",
+          "styles": "",
+          "wrap": false
+        }
+      },
+      {
+        "id": 3,
+        "type": "marcusolsson-dynamictext-panel",
+        "title": "",
+        "description": "",
+        "gridPos": {
+          "x": 0,
+          "y": 3,
+          "w": 24,
+          "h": 4
+        },
+        "datasource": {
+          "type": "grafana-testdata-datasource",
+          "uid": "${ds}"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "grafana-testdata-datasource",
+              "uid": "${ds}"
+            },
+            "scenarioId": "csv_content",
+            "csvContent": "orders,disc_orders,items_per_order,revenue,net_share,rev_per_item,items,returned,aov,aov_lw,aov_delta,discount,disc_share,disc_avg\n\"1,184\",412,2.31,\"49.2\",91.4%,18.0,\"2,735\",37,41.6,39.8,+4.5%,\"4.1\",7.7%,3.5"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {},
+          "overrides": []
+        },
+        "options": {
+          "contentPartials": [],
+          "editor": {
+            "format": "none",
+            "language": "html"
+          },
+          "editors": [],
+          "externalStyles": [],
+          "helpers": "",
+          "renderMode": "allRows",
+          "status": "",
+          "styles": "",
+          "wrap": false
+        }
+      },
+      {
+        "id": 4,
+        "type": "volkovlabs-echarts-panel",
+        "title": "Orders · running total vs target",
+        "description": "Cumulative orders vs the cumulative hourly target. Run rate projects the end of day.",
+        "gridPos": {
+          "x": 0,
+          "y": 7,
+          "w": 8,
+          "h": 7
+        },
+        "datasource": {
+          "type": "grafana-testdata-datasource",
+          "uid": "${ds}"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "grafana-testdata-datasource",
+              "uid": "${ds}"
+            },
+            "scenarioId": "csv_content",
+            "csvContent": "Hour,Actual,Target,Revenue,Revenue Target,Ach Label\n0,28,30,1245,1245,until 14:00\n1,18,18,713,747,\n2,12,12,427,498,\n3,8,9,300,374,\n4,7,9,312,374,\n5,10,12,462,498,\n6,21,24,992,996,\n7,48,48,1943,1992,\n8,75,72,2646,2988,\n9,93,96,3223,3984,\n10,97,114,3861,4731,\n11,96,120,4484,4980,\n12,108,126,5147,5229,\n13,116,120,4934,4980,\n14,,114,,4731,\n15,,108,,4482,\n16,,108,,4482,\n17,,114,,4731,\n18,,126,,5229,\n19,,144,,5976,\n20,,156,,6474,\n21,,150,,6225,\n22,,108,,4482,\n23,,60,,2490,"
+          }
+        ],
+        "options": {
+          "editorMode": "code",
+          "map": "none",
+          "renderer": "canvas",
+          "editor": {
+            "format": "none"
+          },
+          "themeEditor": {
+            "config": "{}",
+            "name": "default"
+          }
+        }
+      },
+      {
+        "id": 5,
+        "type": "volkovlabs-echarts-panel",
+        "title": "Net revenue · running total vs target ($)",
+        "description": "",
+        "gridPos": {
+          "x": 8,
+          "y": 7,
+          "w": 8,
+          "h": 7
+        },
+        "datasource": {
+          "type": "datasource",
+          "uid": "-- Dashboard --"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "datasource",
+              "uid": "-- Dashboard --"
+            },
+            "panelId": 4
+          }
+        ],
+        "options": {
+          "editorMode": "code",
+          "map": "none",
+          "renderer": "canvas",
+          "editor": {
+            "format": "none"
+          },
+          "themeEditor": {
+            "config": "{}",
+            "name": "default"
+          }
+        }
+      },
+      {
+        "id": 6,
+        "type": "marcusolsson-dynamictext-panel",
+        "title": "Target attainment",
+        "description": "",
+        "gridPos": {
+          "x": 16,
+          "y": 7,
+          "w": 8,
+          "h": 7
+        },
+        "datasource": {
+          "type": "datasource",
+          "uid": "-- Dashboard --"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "datasource",
+              "uid": "-- Dashboard --"
+            },
+            "panelId": 4
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {},
+          "overrides": []
+        },
+        "options": {
+          "contentPartials": [],
+          "editor": {
+            "format": "none",
+            "language": "html"
+          },
+          "editors": [],
+          "externalStyles": [],
+          "helpers": "",
+          "renderMode": "allRows",
+          "status": "",
+          "styles": "",
+          "wrap": false
+        }
+      },
+      {
+        "id": 7,
+        "type": "volkovlabs-echarts-panel",
+        "title": "Order status",
+        "description": "",
+        "gridPos": {
+          "x": 0,
+          "y": 14,
+          "w": 8,
+          "h": 7
+        },
+        "datasource": {
+          "type": "grafana-testdata-datasource",
+          "uid": "${ds}"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "grafana-testdata-datasource",
+              "uid": "${ds}"
+            },
+            "scenarioId": "csv_content",
+            "csvContent": "Status,Orders\ndelivered,812\nprocessing,221\npending,96\ncancelled,55"
+          }
+        ],
+        "options": {
+          "editorMode": "code",
+          "map": "none",
+          "renderer": "canvas",
+          "editor": {
+            "format": "none"
+          },
+          "themeEditor": {
+            "config": "{}",
+            "name": "default"
+          }
+        }
+      },
+      {
+        "id": 8,
+        "type": "volkovlabs-echarts-panel",
+        "title": "Orders by channel",
+        "description": "",
+        "gridPos": {
+          "x": 8,
+          "y": 14,
+          "w": 8,
+          "h": 7
+        },
+        "datasource": {
+          "type": "grafana-testdata-datasource",
+          "uid": "${ds}"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "grafana-testdata-datasource",
+              "uid": "${ds}"
+            },
+            "scenarioId": "csv_content",
+            "csvContent": "Channel,Orders\nApp,640\nWeb,402\nPartner,88\nMarketplace,54"
+          }
+        ],
+        "options": {
+          "editorMode": "code",
+          "map": "none",
+          "renderer": "canvas",
+          "editor": {
+            "format": "none"
+          },
+          "themeEditor": {
+            "config": "{}",
+            "name": "default"
+          }
+        }
+      },
+      {
+        "id": 9,
+        "type": "volkovlabs-echarts-panel",
+        "title": "Orders by category",
+        "description": "",
+        "gridPos": {
+          "x": 16,
+          "y": 14,
+          "w": 8,
+          "h": 7
+        },
+        "datasource": {
+          "type": "grafana-testdata-datasource",
+          "uid": "${ds}"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "grafana-testdata-datasource",
+              "uid": "${ds}"
+            },
+            "scenarioId": "csv_content",
+            "csvContent": "Category,Orders\nElectronics,301\nHome,244\nFashion,198\nBeauty,160\nBooks,92\nToys,71\nSports,66\nGarden,52"
+          }
+        ],
+        "options": {
+          "editorMode": "code",
+          "map": "none",
+          "renderer": "canvas",
+          "editor": {
+            "format": "none"
+          },
+          "themeEditor": {
+            "config": "{}",
+            "name": "default"
+          }
+        }
+      },
+      {
+        "id": 10,
+        "type": "marcusolsson-dynamictext-panel",
+        "title": "",
+        "description": "",
+        "gridPos": {
+          "x": 0,
+          "y": 21,
+          "w": 24,
+          "h": 2
+        },
+        "datasource": null,
+        "targets": [],
+        "fieldConfig": {
+          "defaults": {},
+          "overrides": []
+        },
+        "options": {
+          "contentPartials": [],
+          "editor": {
+            "format": "none",
+            "language": "html"
+          },
+          "editors": [],
+          "externalStyles": [],
+          "helpers": "",
+          "renderMode": "allRows",
+          "status": "",
+          "styles": "",
+          "wrap": false
+        }
+      }
+    ]
+  },
+  "bindings": {
+    "1": {
+      "content": "panels/business-text/header.html",
+      "after": [
+        "theme/inject-theme.js"
+      ]
+    },
+    "2": {
+      "content": "panels/business-text/filters.html",
+      "emptyIsContent": true,
+      "after": [
+        "theme/filters.js"
+      ]
+    },
+    "3": {
+      "content": "panels/business-text/kpi-cards.html",
+      "after": [
+        "theme/countup.js"
+      ]
+    },
+    "4": {
+      "config": {
+        "t": "Target",
+        "sc": 1,
+        "a": "Actual",
+        "u": ""
+      },
+      "chart": "trend-vs-target.js"
+    },
+    "5": {
+      "config": {
+        "t": "Revenue Target",
+        "sc": 1,
+        "a": "Revenue",
+        "u": "$"
+      },
+      "chart": "trend-vs-target.js"
+    },
+    "6": {
+      "config": {
+        "ok": 70,
+        "metrics": [
+          {
+            "t": "Target",
+            "a": "Actual",
+            "nm": "Orders"
+          },
+          {
+            "t": "Revenue Target",
+            "a": "Revenue",
+            "nm": "Net revenue"
+          }
+        ],
+        "good": 90
+      },
+      "content": "panels/business-text/target-bullets.html",
+      "after": [
+        "panels/business-text/target-bullets.js",
+        "theme/countup.js"
+      ]
+    },
+    "7": {
+      "config": {
+        "value": "Orders",
+        "name": "Status",
+        "heroLabel": "delivered",
+        "hero": "delivered",
+        "unit": "orders",
+        "map": {
+          "cancelled": [
+            "Cancelled",
+            "#f87171",
+            4
+          ],
+          "pending": [
+            "Pending",
+            "#c7c7cc",
+            3
+          ],
+          "delivered": [
+            "Delivered",
+            "#4ade80",
+            1
+          ],
+          "processing": [
+            "Processing",
+            "#38bdf8",
+            2
+          ]
+        }
+      },
+      "chart": "donut.js"
+    },
+    "8": {
+      "config": {
+        "share": null,
+        "unit": "orders",
+        "name": "Channel",
+        "count": "Orders",
+        "colors": [
+          [
+            "^app",
+            "today"
+          ],
+          [
+            "^web",
+            "accent"
+          ]
+        ]
+      },
+      "chart": "ranked-bars.js"
+    },
+    "9": {
+      "config": {
+        "share": null,
+        "unit": "orders",
+        "name": "Category",
+        "count": "Orders",
+        "colors": [
+          [
+            ".",
+            "gray2"
+          ]
+        ]
+      },
+      "chart": "ranked-bars.js"
+    },
+    "10": {
+      "content": "panels/business-text/footer.html",
+      "emptyIsContent": true
+    }
+  }
+}

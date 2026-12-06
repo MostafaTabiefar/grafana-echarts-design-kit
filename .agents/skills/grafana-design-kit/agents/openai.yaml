@@ -1,0 +1,4 @@
+interface:
+  display_name: "Grafana ECharts Design Kit"
+  short_description: "Build and restyle Grafana dashboards from kit assets"
+  default_prompt: "Use $grafana-design-kit to adapt this Grafana dashboard using the bundled assets and validate the generated panels."

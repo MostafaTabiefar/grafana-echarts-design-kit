@@ -10,6 +10,7 @@ with a theme that restyles Grafana only while the dashboard is open.**
 [![Apache ECharts](https://img.shields.io/badge/Apache%20ECharts-panels-AA344D?logo=apacheecharts&logoColor=white)](https://grafana.com/grafana/plugins/volkovlabs-echarts-panel/)
 [![Business Text](https://img.shields.io/badge/Business%20Text-Handlebars-7C5CFF)](https://grafana.com/grafana/plugins/marcusolsson-dynamictext-panel/)
 [![No database needed](https://img.shields.io/badge/demo-no%20database%20needed-38BDF8)](#quick-start)
+[![AGENTS.md](https://img.shields.io/badge/AGENTS.md-Claude%20%C2%B7%20Codex%20%C2%B7%20Gemini%20%C2%B7%20Cursor%20%C2%B7%20Copilot-6E56CF)](docs/working-with-ai.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **English** · [فارسی](README.fa.md)
@@ -69,15 +70,17 @@ Try it in about two minutes, with no database:
 1. Install the [Business Text](https://grafana.com/grafana/plugins/marcusolsson-dynamictext-panel/) and [Apache ECharts](https://grafana.com/grafana/plugins/volkovlabs-echarts-panel/) panel plugins.
 2. Build the dashboard JSON (or use the one already in [`examples/`](examples/demo-dashboard.json)):
    ```bash
-   python build/build_demo.py
+   node build/build_demo.mjs
    ```
+   You only need Node.js 22+; there are no packages to install.
 3. In Grafana, select **Dashboards → New → Import**, upload `examples/demo-dashboard.json` and pick a **TestData** data source.
 4. For the intended look, open it in kiosk mode at 1920×1080.
 
 ## Use it on your own data
 
-- **Edit the assets, not the JSON.** The dashboard JSON is a build artifact: change the files in `theme/` and `panels/`, then run the builder again.
-- **Replace the CSV targets with SQL.** Let SQL return **presentation-ready** columns (formatted strings, CSS class names such as `live_cls`) so the templates stay simple.
+- **Edit the assets, not the JSON.** The dashboard JSON is a build artifact: change the files in `theme/` and `panels/` (and the layout and bindings in [`build/demo-spec.json`](build/demo-spec.json)), then run the builder again.
+- **Restyling an existing dashboard?** Patch a copy of it with the components you need instead of rebuilding it from the demo.
+- **Replace the CSV targets with SQL.** Let SQL return **presentation-ready** columns for the KPI cards (formatted strings, CSS class names such as `live_cls`) so the templates stay simple, and plain numbers for the charts. The exact contract of every component is in [`docs/components.md`](docs/components.md).
 - **Share one heavy query** between panels with the `-- Dashboard --` data source.
 - **Rebrand** by changing the `--gx-*` tokens in [`theme/theme.css`](theme/theme.css) and the palette `C` in [`panels/echarts/prelude.js`](panels/echarts/prelude.js).
 
@@ -105,16 +108,39 @@ Try it in about two minutes, with no database:
 | [`panels/echarts/donut.js`](panels/echarts/donut.js) | Donut with the hero share in the middle and an aligned legend |
 | [`panels/echarts/ranked-bars.js`](panels/echarts/ranked-bars.js) | Share bars coloured by meaning, tail folded into "Other (n)" |
 | [`panels/business-text/`](panels/business-text/kpi-cards.html) | Header, filter bar, KPI cards and footer templates, and the target bullets |
-| [`build/build_demo.py`](build/build_demo.py) | `bt_panel()` / `ec_panel()` factories that assemble the assets into dashboard JSON |
-| [`examples/`](examples/demo-dashboard.json) | The built demo dashboard and synthetic samples for offline checks |
+| [`build/demo-spec.json`](build/demo-spec.json) | Demo layout, variables, synthetic CSV data and the asset binding of every panel |
+| [`build/build_demo.mjs`](build/build_demo.mjs) | Assembles the assets into dashboard JSON, synthetic samples and a build manifest |
+| [`tools/check_panels.mjs`](tools/check_panels.mjs) | Runs every panel's JS offline on sample rows, zero rows and no frames |
+| [`tests/`](tests/build.test.mjs) | Build, panel, run-rate, theme and AI-file tests (`node --test tests/*.test.mjs`) |
+| [`examples/`](examples/demo-dashboard.json) | The built demo dashboard, synthetic samples and the build manifest |
+| [`docs/components.md`](docs/components.md) | Exact data contract, `CFG` keys and binding of every component |
 | [`docs/design-system.md`](docs/design-system.md) | Tokens, visual grammar and layout grid |
 | [`docs/techniques.md`](docs/techniques.md) | How each trick works, with the gotchas |
+| [`docs/validation.md`](docs/validation.md) | What the offline checks cover, and what still needs a real Grafana |
+| [`AGENTS.md`](AGENTS.md) | Instructions for every AI tool, in one file |
+| [`ai/`](ai/context-lite.md) | The kit packed into single files for chat apps, APIs and local models |
 
-## Use with Claude Code
+## Use with any AI tool
 
-[`.claude/skills/grafana-design-kit/SKILL.md`](.claude/skills/grafana-design-kit/SKILL.md) teaches
-Claude Code to build or restyle a dashboard with this kit: which component to use for what, the
-data contract of each component, and the rules to follow.
+The kit's AI instructions live in **one** file, [`AGENTS.md`](AGENTS.md), and the exact component
+contracts are in [`docs/components.md`](docs/components.md). Each tool's own file only points to
+them, so the rules can't drift apart.
+
+| You use | It reads |
+|---|---|
+| Claude Code | `CLAUDE.md` → `AGENTS.md`, and the skill in `.claude/skills/grafana-design-kit/` |
+| OpenAI Codex | `AGENTS.md`, and the skill in `.agents/skills/grafana-design-kit/` |
+| Gemini CLI | `GEMINI.md` → `AGENTS.md` |
+| Cursor | `.cursor/rules/grafana-design-kit.mdc` → `AGENTS.md` and `docs/components.md` |
+| GitHub Copilot | `.github/copilot-instructions.md` → `AGENTS.md` |
+| ChatGPT, Claude.ai, Gemini, an API or a local model | one file from `ai/`, uploaded or used as the system prompt |
+
+- [`ai/context-lite.md`](ai/context-lite.md) has the rules, contracts and design system, small enough for models with a short context.
+- [`ai/context-full.md`](ai/context-full.md) adds every source asset, the builder and the checker, so the model copies the real code instead of reinventing it.
+
+Example prompts and the chat-app workflow are in [docs/working-with-ai.md](docs/working-with-ai.md).
+After changing docs or assets, run `node build/build_ai_bundle.mjs`; the tests fail when the bundles
+are out of date.
 
 ## FAQ
 
@@ -148,6 +174,13 @@ The actual total so far, plus the target of the remaining hours multiplied by th
 achievement of reference days (yesterday, the same weekday last week, the same day last month and
 the mean of the completed days this month). See [Techniques](docs/techniques.md#run-rate-projection).
 
+### Can I use it with ChatGPT, Gemini or another AI?
+
+Yes. Coding agents (Claude Code, Codex, Gemini CLI, Cursor, Copilot) read `AGENTS.md` from the
+repository. Chat apps get the same instructions as one file: upload `ai/context-full.md` with your
+dashboard export and describe the change. The model then copies the real assets instead of
+inventing its own.
+
 ### Does it support right-to-left text?
 
 Yes. Text with the `fa` class uses the Vazirmatn font and right-to-left direction, so Persian labels sit next to
@@ -157,8 +190,8 @@ English numbers correctly.
 
 Bug reports and new components are welcome. Open an issue with a screenshot and the Grafana and
 plugin versions, or send a pull request that changes the assets in `theme/` or `panels/` (not the
-built JSON) and passes the offline panel check (`check_panels.mjs` from the companion
-**grafana-dashboard-workflow** repo) on sample data and on empty data.
+built JSON) and passes `node --test tests/*.test.mjs`, which builds the demo and runs every panel on
+sample data and on empty data.
 
 If this kit helped you build a better dashboard, please give the repository a ⭐ so other Grafana
 users can find it.

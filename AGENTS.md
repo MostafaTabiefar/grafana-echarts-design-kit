@@ -48,12 +48,15 @@ You need Node.js 22+. There are no packages to install. If you cannot run comman
 | Need | Component | Panel type |
 |---|---|---|
 | Title, filters in effect, freshness pill | `header.html` + `inject-theme.js` | Business Text (first panel) |
-| Filters | `filters.html` + `filters.js` | Business Text, no query |
+| Filters (tabs or a dropdown) | `filters.html` + `filters.js` | Business Text, no query (or a query that fills the dropdown) |
 | KPI row | `kpi-cards.html` + `countup.js` | Business Text, one panel for all cards |
 | Cumulative actual vs plan, with run rate | `trend-vs-target.js` | ECharts |
 | Attainment % per metric | `target-bullets.html` + `target-bullets.js` + `countup.js` | Business Text reading the trend panel |
 | Share, ≤ 6 categories, one hero share | `donut.js` | ECharts |
 | Share, many categories | `ranked-bars.js` | ECharts |
+| Flow between steps (checkout → payment → outcome) | `sankey.js` | ECharts |
+| Part-of-whole for several groups | `stacked-100.js` | ECharts |
+| Biggest changes between two periods, click to filter | `dumbbell.js` | ECharts |
 | Metric definitions | `footer.html` | Business Text, no query |
 | Detail rows | native `table` | Table |
 
@@ -96,6 +99,7 @@ To put a dashboard on a live Grafana, use a preview-and-approval workflow (the s
 - Generic global names (`window.PULSE`) in panel JS. Two components overwrite each other; prefix every global with its component.
 - Dynamic category labels as declared query columns. Return long rows (`time, label, value`) and pivot in `getOption`.
 - Colouring a status from the raw value when the shown value is rounded (99.8 % shown as 100 % must be green).
+- Adding a chart click handler without `chart.off('click')` first. `getOption` runs on every refresh, so the handlers pile up.
 
 ## When you are done
 

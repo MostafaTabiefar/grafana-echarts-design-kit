@@ -17,6 +17,7 @@ const NAME = 'Grafana ECharts design kit (gx)';
 const LITE = ['AGENTS.md', 'docs/components.md', 'docs/design-system.md'];
 const FULL_EXTRA = ['docs/techniques.md', 'docs/validation.md', 'docs/lessons-learned.md','templates/REQUEST.md', 'templates/HANDOFF.md',
   'panels/echarts/prelude.js', 'panels/echarts/trend-vs-target.js', 'panels/echarts/donut.js', 'panels/echarts/ranked-bars.js',
+  'panels/echarts/sankey.js', 'panels/echarts/stacked-100.js', 'panels/echarts/dumbbell.js',
   'panels/business-text/header.html', 'panels/business-text/filters.html', 'panels/business-text/kpi-cards.html',
   'panels/business-text/target-bullets.html', 'panels/business-text/target-bullets.js', 'panels/business-text/footer.html',
   'theme/theme.css', 'theme/inject-theme.js', 'theme/filters.js', 'theme/countup.js',

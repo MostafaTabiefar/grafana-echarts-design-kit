@@ -105,6 +105,7 @@ The title and subtitle (`Live <span>Sales</span>`, the `<p>`) are fixed text in 
 - Markup: each group is `<span class='gx-tabs' data-var='VARNAME'>` holding `<button data-v='VALUE'>Label</button>`. Use `data-v='$__all'` for "All".
 - Each `VARNAME` must exist as a dashboard variable. Hide it (`hide: 2`) only when the tabs really replace the variable control. Its options must include every `data-v` value. Set `includeAll: true` if a button uses `$__all`.
 - A click sets the variable through the URL (`locationService.partial`). The active tab follows the URL.
+- A dropdown works the same way: `<select class='gx-sel' data-var='VARNAME'>` with one `<option value='…'>` per value. Fill it from the panel's query (`{{#each data}}<option value='{{v}}'>{{label}}</option>{{/each}}`, then the panel needs that query and no `emptyIsContent`) or write the options in the template. A change sets the variable; the selected option follows the URL.
 
 ## KPI cards: `panels/business-text/kpi-cards.html` + `theme/countup.js`
 
@@ -196,6 +197,28 @@ The title and subtitle (`Live <span>Sales</span>`, the `<p>`) are fixed text in 
 
   `colors` is a list of `[regex, colour]`, matched case-insensitively against the name. The first match wins. A colour is a palette key (below) or a hex value. Anything unmatched is grey.
 - Rows that don't fit the panel height are folded into one "Other (n)" row.
+
+## Extra charts: `sankey.js`, `stacked-100.js`, `dumbbell.js`
+
+Not in the demo dashboard. Bind them like any chart (`{ "chart": "sankey.js", "config": { … } }`); `tests/components.test.mjs` runs each one on synthetic, zero-row and no-frame data.
+
+**Sankey** (`sankey.js`): where a population goes, step by step. Frame 0 has one column per step and a count column; each row is one path (`Checkout → Failed → Paid on retry`, 90). Links between consecutive steps are summed; an empty step ends the path. A node name must not repeat in two steps (ECharts needs a graph without cycles: write "Paid" and "Paid on retry", not "Paid" twice).
+
+```json
+{ "steps": ["Start", "First try", "Outcome"], "value": "Users", "colors": [["^paid", "good"], ["lost", "bad"]] }
+```
+
+**100 % stacked bars** (`stacked-100.js`): how each group splits into parts. Frame 0 has a group column and one numeric column per part. `parts` is `[column, colour]` in stack order; `label` names the one part whose share is written inside its bar. The legend hides below 520 px.
+
+```json
+{ "group": "Channel", "parts": [["Paid first try", "good"], ["Paid on retry", "today"], ["Lost", "bad"]], "label": "Lost" }
+```
+
+**Dumbbell** (`dumbbell.js`): the biggest changes between two periods. Frame 0 has a name, a previous value and a current value, sorted by the query (biggest change first). Green = better, red = worse (`higherIsBetter` decides which). `log: true` puts the values on a log axis (rows with a value ≤ 0 are dropped). `clickVar` sets that dashboard variable to the clicked row's name.
+
+```json
+{ "name": "Job", "before": "Before", "after": "After", "unit": "min", "log": true, "higherIsBetter": false, "clickVar": "job" }
+```
 
 ## Footer: `panels/business-text/footer.html`
 

@@ -64,12 +64,15 @@ You need Node.js 22+. There are no packages to install. If you cannot run comman
 | Need | Component | Panel type |
 |---|---|---|
 | Title, filters in effect, freshness pill | `header.html` + `inject-theme.js` | Business Text (first panel) |
-| Filters | `filters.html` + `filters.js` | Business Text, no query |
+| Filters (tabs or a dropdown) | `filters.html` + `filters.js` | Business Text, no query (or a query that fills the dropdown) |
 | KPI row | `kpi-cards.html` + `countup.js` | Business Text, one panel for all cards |
 | Cumulative actual vs plan, with run rate | `trend-vs-target.js` | ECharts |
 | Attainment % per metric | `target-bullets.html` + `target-bullets.js` + `countup.js` | Business Text reading the trend panel |
 | Share, ≤ 6 categories, one hero share | `donut.js` | ECharts |
 | Share, many categories | `ranked-bars.js` | ECharts |
+| Flow between steps (checkout → payment → outcome) | `sankey.js` | ECharts |
+| Part-of-whole for several groups | `stacked-100.js` | ECharts |
+| Biggest changes between two periods, click to filter | `dumbbell.js` | ECharts |
 | Metric definitions | `footer.html` | Business Text, no query |
 | Detail rows | native `table` | Table |
 
@@ -112,6 +115,7 @@ To put a dashboard on a live Grafana, use a preview-and-approval workflow (the s
 - Generic global names (`window.PULSE`) in panel JS. Two components overwrite each other; prefix every global with its component.
 - Dynamic category labels as declared query columns. Return long rows (`time, label, value`) and pivot in `getOption`.
 - Colouring a status from the raw value when the shown value is rounded (99.8 % shown as 100 % must be green).
+- Adding a chart click handler without `chart.off('click')` first. `getOption` runs on every refresh, so the handlers pile up.
 
 #### When you are done
 
@@ -234,6 +238,7 @@ The title and subtitle (`Live <span>Sales</span>`, the `<p>`) are fixed text in 
 - Markup: each group is `<span class='gx-tabs' data-var='VARNAME'>` holding `<button data-v='VALUE'>Label</button>`. Use `data-v='$__all'` for "All".
 - Each `VARNAME` must exist as a dashboard variable. Hide it (`hide: 2`) only when the tabs really replace the variable control. Its options must include every `data-v` value. Set `includeAll: true` if a button uses `$__all`.
 - A click sets the variable through the URL (`locationService.partial`). The active tab follows the URL.
+- A dropdown works the same way: `<select class='gx-sel' data-var='VARNAME'>` with one `<option value='…'>` per value. Fill it from the panel's query (`{{#each data}}<option value='{{v}}'>{{label}}</option>{{/each}}`, then the panel needs that query and no `emptyIsContent`) or write the options in the template. A change sets the variable; the selected option follows the URL.
 
 #### KPI cards: `panels/business-text/kpi-cards.html` + `theme/countup.js`
 
@@ -325,6 +330,28 @@ The title and subtitle (`Live <span>Sales</span>`, the `<p>`) are fixed text in 
 
   `colors` is a list of `[regex, colour]`, matched case-insensitively against the name. The first match wins. A colour is a palette key (below) or a hex value. Anything unmatched is grey.
 - Rows that don't fit the panel height are folded into one "Other (n)" row.
+
+#### Extra charts: `sankey.js`, `stacked-100.js`, `dumbbell.js`
+
+Not in the demo dashboard. Bind them like any chart (`{ "chart": "sankey.js", "config": { … } }`); `tests/components.test.mjs` runs each one on synthetic, zero-row and no-frame data.
+
+**Sankey** (`sankey.js`): where a population goes, step by step. Frame 0 has one column per step and a count column; each row is one path (`Checkout → Failed → Paid on retry`, 90). Links between consecutive steps are summed; an empty step ends the path. A node name must not repeat in two steps (ECharts needs a graph without cycles: write "Paid" and "Paid on retry", not "Paid" twice).
+
+```json
+{ "steps": ["Start", "First try", "Outcome"], "value": "Users", "colors": [["^paid", "good"], ["lost", "bad"]] }
+```
+
+**100 % stacked bars** (`stacked-100.js`): how each group splits into parts. Frame 0 has a group column and one numeric column per part. `parts` is `[column, colour]` in stack order; `label` names the one part whose share is written inside its bar. The legend hides below 520 px.
+
+```json
+{ "group": "Channel", "parts": [["Paid first try", "good"], ["Paid on retry", "today"], ["Lost", "bad"]], "label": "Lost" }
+```
+
+**Dumbbell** (`dumbbell.js`): the biggest changes between two periods. Frame 0 has a name, a previous value and a current value, sorted by the query (biggest change first). Green = better, red = worse (`higherIsBetter` decides which). `log: true` puts the values on a log axis (rows with a value ≤ 0 are dropped). `clickVar` sets that dashboard variable to the clicked row's name.
+
+```json
+{ "name": "Job", "before": "Before", "after": "After", "unit": "min", "log": true, "higherIsBetter": false, "clickVar": "job" }
+```
 
 #### Footer: `panels/business-text/footer.html`
 
@@ -440,6 +467,34 @@ Bare panels (header, tabs, KPI row, footer) have no card, so the cards they draw
 - **Labels instead of legends:** use `markPoint` with a 1 px symbol at the last point, with a text label.
 - **"Now":** use a `markLine` at the last completed hour and an `effectScatter` ripple on the last point.
 - **Colour by meaning in JS** (regex on the category name, mapped to palette keys), not from a SQL colour column.
+- **Click a chart to filter.** `getOption` runs on every refresh, so call `context.panel.chart.off('click')` before `on('click', …)`, or the handlers pile up and one click sets the variable many times. Set the variable with `context.grafana.locationService.partial({'var-x': v}, true)` (see `dumbbell.js`).
+- **Custom series** (`type: 'custom'`, `renderItem`): clip the shapes you draw to `params.coordSys` yourself; with a zoomed axis they otherwise draw outside the grid. For many lanes (a Gantt of runs, say), add a `dataZoom` slider on the category axis that shows only the lanes that fit.
+- **Maps.** `context.echarts.registerMap(name, { svg })` takes an inline SVG whose shapes carry `name` attributes. Register once (`if (!context.echarts.getMap(name))`), because `getOption` runs on every refresh. Use a diverging palette centred on 0 (or on 100 for an index) for changes, and a sequential or log scale for volumes.
+
+#### One query, several panels
+
+- **Split one result by a `Part` column.** Return one long table where a `Part` column says which panel a row belongs to (`'H'` = 24 hourly rows, `'S'` = status rows), and point the other panels at it with `-- Dashboard --`. Each chart keeps its own rows with a small helper:
+  ```js
+  const PF = (o, part) => { if (!part || !o.Part) return o; const ix = []; o.Part.forEach((p, i) => { if (p === part) ix.push(i); });
+    const r = {}; Object.keys(o).forEach((k) => { r[k] = ix.map((i) => o[k][i]); }); return r; };
+  const d = PF(FB('Part'), 'H');
+  ```
+  Columns a part doesn't use are null in its rows. Put KPI values on every row as `k_*` columns, and read them in a Business Text template with `{{#with data.[0]}} … {{/with}}`.
+- **A slow value for a fast card.** When a card needs a number from a slower panel (a rate whose denominator comes from another source), let the slow panel publish it with the key of the current view (`window.__gxRate = { key, value }` plus `window.dispatchEvent(new Event('gx-rate'))`). The card shows `…` until a value with its own key arrives, and looks its element up again on every fill, because Business Text may have redrawn it.
+
+#### Keeping the last numbers while a query runs
+
+Grafana 13 does not draw a panel until its first query returns, so a reload of a slow dashboard shows empty panels for seconds. The fix that worked on a live dashboard:
+
+- Each panel, once drawn with real data, saves its frames and a snapshot of how it looks in `localStorage`: a chart through `context.panel.chart.getDataURL({ type: 'png' })`, a Business Text panel as the `outerHTML` of its content (looked up in the page, since the plugin redraws it), with its position inside the panel.
+- Key every entry by **the view**: the variable values Grafana runs the queries with (`context.grafana.replaceVariables('${a}|${b}')`, not the URL, which Grafana rewrites after load) plus today's date, and drop entries of earlier days on every write.
+- The first panel (whose query returns first) runs a 250 ms interval that lays each saved snapshot over its still-empty panel (`[data-viz-panel-key="panel-<id>"]`, below the header) and removes it as soon as the panel draws anything of its own. Stop the interval after a few minutes.
+- An ECharts panel with no rows yet can draw from its saved frames instead of `EMPTY()`.
+- Test it by loading the dashboard, reloading it and capturing a few seconds later (the workflow repo's `screenshot.mjs` has `SHOT_RELOAD`).
+
+#### Business Text redraws
+
+- **Never write into the template's own nodes on every render** if a `MutationObserver` on the same panel repaints them: the paint triggers the observer and you get a redraw loop. For in-panel tabs and search, keep the state outside the content: an attribute on the panel `<section>` (CSS hides the rows that don't match and underlines the tab), and a `<style>` in `<head>` for the search filter. Restore an input's value as a property, not by rewriting the DOM.
 
 #### Run-rate projection
 
@@ -469,7 +524,7 @@ node tools/check_panels.mjs examples/demo-dashboard.json examples/samples.demo.j
 node --test tests/*.test.mjs
 ```
 
-The synthetic tests cover deterministic build output, `ranked-bars` colour pairs, ten panels, hidden variables, numeric/null contracts, shared sources 4 → 5/6, CSV parsing, file outputs, all ten scripts under populated/zero-row/no-frame data, the last-completed-hour projection and theme navigation under `/grafana` subpaths.
+The synthetic tests cover deterministic build output, `ranked-bars` colour pairs, ten panels, hidden variables, numeric/null contracts, shared sources 4 → 5/6, CSV parsing, file outputs, all ten scripts under populated/zero-row/no-frame data, the three extra charts (`tests/components.test.mjs`), the last-completed-hour projection and theme navigation under `/grafana` subpaths.
 
 The checker visits nested rows and requires explicit sample mappings for supported plugins. It awaits returned promises, invokes representative formatter callbacks and checks suspicious text/nonfinite option numbers. Missing samples and script exceptions fail. It runs **trusted local code with Node privileges**, not a sandbox for untrusted attachments. The DOM stub cannot validate full Handlebars, CSS/layout, actual Grafana/plugin APIs, timers, interactions or all callback parameters. Optional undefined properties are allowed; suspicious literal text can be a false positive. Diagnose such failures with a targeted fixture or real browser evidence rather than suppressing them.
 
@@ -538,6 +593,16 @@ Each lesson gives what went wrong and the rule that fixed it. Read this file bef
 35. **A rebuild changed the dashboards.** The builder read the API's current columns, so a rebuild on a different day produced different JSON. Record the columns once (a columns file) and build from that file by default.
 36. **Hide a page without deleting it.** Keep a set of hidden pages in the build: they are not built and not linked from the tab bar, and the deploy removes them from Grafana. Their code stays, ready to come back.
 37. **Deploys emptied the dashboards for a minute.** Roll the backend out start-first (the new instance starts before the old one stops), and let a new instance take the last good results from the old one or from storage before it serves.
+
+#### Later additions
+
+From the same stack on more dashboards: a sales comparison, an outage-impact estimate and job-monitoring pages.
+
+38. **A chart filtered the dashboard several times per click.** `getOption` runs on every refresh, and each run added another click handler. Call `chart.off('click')` before `chart.on('click', …)`.
+39. **Reloads showed empty panels for seconds.** Grafana 13 mounts a panel only when its first query returns. Keep each panel's last result and a snapshot of it per view and per day, lay the snapshot over the empty panel from the fastest panel, and remove it when the panel draws (`docs/techniques.md`, "Keeping the last numbers").
+40. **The cache served the wrong filter right after a load.** Grafana rewrites the URL after the dashboard loads, so a cache key built from the URL missed. Build it from `replaceVariables` (the values the queries really use), plus the date.
+41. **A list panel kept redrawing itself.** Its script wrote into the template, and an observer that repainted the template fired on that write. Keep tab and search state outside the content (a `<section>` attribute, a `<style>` in `<head>`).
+42. **A `<select>` filter was squeezed to a sliver on first load.** The filter panel rendered before the header had injected the theme. Give the select its size inline.
 
 ---
 
@@ -756,6 +821,115 @@ return {
 
 ---
 
+## FILE: panels/echarts/sankey.js
+
+```javascript
+// Flow (Sankey) from rows that each describe one path: step 1 -> step 2 -> step 3, with a count.
+// Links between consecutive steps are summed. A node name must not repeat in two steps (ECharts needs a graph without cycles).
+// CFG = { steps: ['Start', 'First try', 'Outcome'], value: 'Users', colors: [['^paid', 'good'], ['lost', 'bad']] }   // [regex, colour]
+const CFG = __CFG__;
+const d = F(0); const cols = CFG.steps.map((s) => d[s] || []); const val = (d[CFG.value] || []).map((v) => Number(v) || 0);
+if (!val.length || cols.some((c) => !c.length)) return EMPTY('No data');
+const links = {}; const firstTotal = val.reduce((s, x) => s + x, 0);
+val.forEach((v, i) => { for (let j = 0; j + 1 < cols.length; j++) { const a = cols[j][i], b = cols[j + 1][i];
+  if (a == null || b == null || a === '' || b === '') break; const k = a + '\u0001' + b; links[k] = (links[k] || 0) + v; } });
+const names = [...new Set(cols.flat().filter((n) => n != null && n !== ''))].map(String);
+const colorOf = (n) => { for (const [re, c] of CFG.colors || []) if (new RegExp(re, 'i').test(n)) return C[c] || c; return C.gray2; };
+const pct = (v) => (firstTotal ? (v / firstTotal * 100).toFixed(1) + '%' : '—');
+const narrow = context.panel.chart.getWidth() < 520;
+return {
+  backgroundColor: 'transparent',
+  tooltip: { ...TIP, trigger: 'item', formatter: (p) => p.dataType === 'edge'
+    ? `${p.data.source} → ${p.data.target}<br/><b>${Math.round(p.data.value).toLocaleString('en-US')}</b> · ${pct(p.data.value)}`
+    : `${p.name}<br/><b>${Math.round(p.value || 0).toLocaleString('en-US')}</b> · ${pct(p.value || 0)}` },
+  series: [{ type: 'sankey', left: 8, right: narrow ? 90 : 150, top: 12, bottom: 12, nodeWidth: 12, nodeGap: 14, draggable: false, layoutIterations: 0,
+    data: names.map((n) => ({ name: n, itemStyle: { color: colorOf(n), borderWidth: 0 } })),
+    links: Object.entries(links).map(([k, v]) => { const [s, t] = k.split('\u0001'); return { source: s, target: t, value: v }; }),
+    lineStyle: { color: 'gradient', opacity: 0.25, curveness: 0.5 }, emphasis: { focus: 'adjacency', lineStyle: { opacity: 0.5 } },
+    label: { color: C.ink, fontFamily: SANS, fontSize: 12, fontWeight: 600,
+      formatter: (p) => `${p.name}\n{v|${Math.round(p.value || 0).toLocaleString('en-US')} · ${pct(p.value || 0)}}`,
+      rich: { v: { color: C.muted, fontFamily: MONO, fontSize: 11, fontWeight: 400, padding: [3, 0, 0, 0] } } } }],
+};
+```
+
+---
+
+## FILE: panels/echarts/stacked-100.js
+
+```javascript
+// 100 % stacked horizontal bars: how each group splits into parts. The legend hides on narrow panels.
+// CFG = { group: 'Channel', parts: [['Paid first try', 'good'], ['Paid on retry', 'today'], ['Lost', 'bad']], label: 'Lost' }
+// parts = [column, colour] in stack order; label = the one part whose share is written inside its bar (optional).
+const CFG = __CFG__;
+const d = F(0); const g = (d[CFG.group] || []).map(String);
+if (!g.length) return EMPTY('No data');
+const val = (k, i) => Number((d[k] || [])[i]) || 0;
+const tot = g.map((_, i) => CFG.parts.reduce((s, [k]) => s + val(k, i), 0));
+const small = context.panel.chart.getWidth() < 520;
+const last = CFG.parts.length - 1;
+return {
+  backgroundColor: 'transparent', animationDuration: 500,
+  grid: { left: 8, right: 16, top: 8, bottom: small ? 8 : 34, containLabel: true },
+  tooltip: { ...TIP, trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(255,255,255,.03)' } },
+    formatter: (ps) => { const i = ps[0].dataIndex;
+      return `<b>${g[i]}</b> · ${Math.round(tot[i]).toLocaleString('en-US')}<br/>` + ps.map((p) => `${p.marker}${p.seriesName} <b>${(p.value * 100).toFixed(1)}%</b>`).join('<br/>'); } },
+  legend: { show: !small, bottom: 2, left: 0, icon: 'roundRect', itemWidth: 10, itemHeight: 10, textStyle: { color: C.ink2, fontFamily: SANS, fontSize: 11.5 } },
+  xAxis: { type: 'value', max: 1, ...AX, axisLabel: { ...AX.axisLabel, formatter: (v) => Math.round(v * 100) + '%' } },
+  yAxis: { type: 'category', inverse: true, data: g, ...AX, axisLine: { show: false }, axisLabel: { color: C.ink2, fontFamily: SANS, fontSize: 12 } },
+  series: CFG.parts.map(([k, col], j) => ({ name: k, type: 'bar', stack: 'all', barWidth: '56%', barMaxWidth: 18,
+    data: g.map((_, i) => (tot[i] ? val(k, i) / tot[i] : 0)),
+    itemStyle: { color: C[col] || col, borderRadius: j === 0 ? [3, 0, 0, 3] : j === last ? [0, 3, 3, 0] : 0 },
+    label: { show: k === CFG.label, position: 'insideRight', color: '#fff', fontFamily: MONO, fontSize: 11, fontWeight: 700,
+      formatter: (p) => (p.value > 0.04 ? Math.round(p.value * 100) + '%' : '') } })),
+};
+```
+
+---
+
+## FILE: panels/echarts/dumbbell.js
+
+```javascript
+// Biggest changes as dumbbells: the previous value (grey dot) -> the current value (green = better, red = worse),
+// sorted as the query returns them; rows that don't fit the panel height are dropped. Optional log scale for values
+// that differ by orders of magnitude, and an optional click that sets a dashboard variable to the row's name.
+// CFG = { name: 'Job', before: 'Before', after: 'After', unit: 'min', log: false, higherIsBetter: false, clickVar: null }
+const CFG = __CFG__;
+const d = F(0); const nm = (d[CFG.name] || []).map(String);
+const rows0 = nm.map((n, i) => ({ n, b: Number((d[CFG.before] || [])[i]), a: Number((d[CFG.after] || [])[i]) }))
+  .filter((r) => isFinite(r.a) && isFinite(r.b) && (!CFG.log || (r.a > 0 && r.b > 0)));
+if (!rows0.length) return EMPTY('No changes in this range');
+const H = context.panel.chart.getHeight();
+const rows = rows0.slice(0, Math.max(4, Math.floor((H - 30) / 20)));
+const better = (r) => (CFG.higherIsBetter ? r.a >= r.b : r.a <= r.b);
+const u = CFG.unit ? ' ' + CFG.unit : '';
+const pctTxt = (r) => (r.b ? (r.a >= r.b ? '+' : '−') + Math.abs((r.a / r.b - 1) * 100).toFixed(0) + '%' : '');
+const delta = (r) => (r.a >= r.b ? '+' : '−') + fmt0(Math.abs(r.a - r.b)) + u + '  ' + pctTxt(r);
+try { const ch = context.panel.chart; ch.off('click');            // getOption runs on every refresh: drop the old handler first
+  if (CFG.clickVar) ch.on('click', (p) => { const r = rows[p.dataIndex]; if (r) context.grafana.locationService.partial({ ['var-' + CFG.clickVar]: r.n }, true); }); } catch (e) { /* offline */ }
+return {
+  backgroundColor: 'transparent', animationDuration: 500,
+  grid: { left: 8, right: 120, top: 10, bottom: 22, containLabel: true },
+  tooltip: { ...TIP, trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(255,255,255,.03)' } },
+    formatter: (ps) => { const r = rows[ps[0].dataIndex]; if (!r) return '';
+      return `<b>${r.n}</b><br/>${fmt0(r.b)}${u} → <b style="color:${better(r) ? C.good : C.bad}">${fmt0(r.a)}${u}</b> (${pctTxt(r)})`; } },
+  xAxis: { type: CFG.log ? 'log' : 'value', ...AX, splitLine: { show: false }, axisLabel: { ...AX.axisLabel, formatter: (v) => fmt0(v), hideOverlap: true } },
+  yAxis: { type: 'category', inverse: true, data: rows.map((r) => r.n), ...AX, axisLine: { show: false },
+    axisLabel: { color: C.ink2, fontFamily: SANS, fontSize: 11.5, width: 160, overflow: 'truncate' } },
+  series: [
+    { type: 'custom', z: 1, silent: true, tooltip: { show: false }, encode: { x: [1, 2], y: 0 }, data: rows.map((r, i) => [i, r.b, r.a]),
+      renderItem: (params, api) => { const a = api.coord([api.value(1), api.value(0)]), b = api.coord([api.value(2), api.value(0)]);
+        const up = rows[params.dataIndex] && better(rows[params.dataIndex]);
+        return { type: 'line', shape: { x1: a[0], y1: a[1], x2: b[0], y2: b[1] }, style: { stroke: up ? 'rgba(74,222,128,.5)' : 'rgba(248,113,113,.55)', lineWidth: 2.5 } }; } },
+    { name: 'Before', type: 'scatter', z: 2, symbolSize: 8, itemStyle: { color: C.gray }, data: rows.map((r) => r.b) },
+    { name: 'Now', type: 'scatter', z: 3, symbolSize: 10, data: rows.map((r) => ({ value: r.a, itemStyle: { color: better(r) ? C.good : C.bad } })),
+      label: { show: true, position: 'right', distance: 8, fontFamily: MONO, fontSize: 11, formatter: (p) => (rows[p.dataIndex] ? delta(rows[p.dataIndex]) : ''),
+        color: C.ink2 } },
+  ],
+};
+```
+
+---
+
 ## FILE: panels/business-text/header.html
 
 ```html
@@ -943,6 +1117,8 @@ body.gx-on [data-testid="data-testid dashboard controls"] { background: transpar
 .gx-tabs button { all: unset; cursor: pointer; padding: 3px 0 5px; font: 500 13px var(--gx-sans); color: var(--gx-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; transition: color .15s, border-color .15s; }
 .gx-tabs button:hover { color: var(--gx-ink); }
 .gx-tabs button.on { color: var(--gx-ink); border-bottom-color: var(--gx-accent); }
+.gx-sel { font: 500 12.5px var(--gx-sans); cursor: pointer; margin-bottom: 4px; }
+.gx-sel:focus { outline: 1px solid var(--gx-accent); }
 
 /* KPI cards */
 .gx-kpis { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; height: 100%; }
@@ -1037,8 +1213,9 @@ paint(); setTimeout(paint, 800); setTimeout(paint, 2500);
 ## FILE: theme/filters.js
 
 ```javascript
-// Business Text afterRender of the filter bar. Buttons inside .gx-tabs[data-var] set a (hidden) dashboard
-// variable through the URL; the active button is re-marked from the URL whenever the DOM changes.
+// Business Text afterRender of the filter bar. Buttons inside .gx-tabs[data-var] and <select class='gx-sel' data-var>
+// set a (hidden) dashboard variable through the URL; the active button / selected option is re-marked from the URL
+// whenever the DOM changes. A select can be filled from the query rows ({{#each data}}<option value='{{v}}'>…).
 // Keep the real variables hidden (hide: 2) when a panel controls them.
 const GF = window.__gxf || (window.__gxf = {});
 GF.loc = context.grafana.locationService;
@@ -1057,11 +1234,20 @@ if (!GF.ready) {                                     // afterRender runs on ever
   GF.mark = () => {
     document.querySelectorAll('.gx-tabs[data-var]').forEach((s) => {
       const c = cur(s.dataset.var); s.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === c)); });
+    document.querySelectorAll('select.gx-sel[data-var]').forEach((s) => {
+      // size inline, so the box never depends on the theme having loaded yet (Grafana squeezes a bare <select>)
+      Object.assign(s.style, { boxSizing: 'border-box', height: '28px', minWidth: '160px', padding: '0 28px 0 10px', fontSize: '12.5px',
+        color: '#f5f5f7', backgroundColor: '#111113', border: '1px solid rgba(255,255,255,.12)', borderRadius: '8px' });
+      const c = cur(s.dataset.var);
+      if (s.value !== c && [...s.options].some((o) => o.value === c)) s.value = c; });
   };
   document.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('.gx-tabs[data-var] button'); if (!b) return;
     const s = b.closest('.gx-tabs'); s.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
     set(s.dataset.var, b.dataset.v);
+  }, true);
+  document.addEventListener('change', (e) => {
+    const s = e.target; if (s && s.matches && s.matches('select.gx-sel[data-var]')) set(s.dataset.var, s.value);
   }, true);
   let queued = false;
   new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; GF.mark(); }); } })
@@ -1928,7 +2114,7 @@ export async function check(d, cfg, log = console.log) {
           log(`ok panel ${p.id} ${label}`);
         } catch (e) { failures++; log(`FAIL panel ${p.id} ${label}: ${e.message}`); }
       }
-      if (p.type === 'marcusolsson-dynamictext-panel' && /\{\{#each data\}\}/.test(p.options?.content || '')) {
+      if (p.type === 'marcusolsson-dynamictext-panel' && /\{\{#(?:each data|with data\.\[0\])\}\}/.test(p.options?.content || '')) {
         const fields = new Set(sample[0].fields.map(f => f.name));
         for (const [, name] of (p.options.content.matchAll(/\{\{\s*([A-Za-z_]\w*)\s*\}\}/g))) {
           if (!['else', 'this'].includes(name) && !fields.has(name)) throw new Error(`Template field missing from first frame: ${name}`);

@@ -6,7 +6,7 @@ node tools/check_panels.mjs examples/demo-dashboard.json examples/samples.demo.j
 node --test tests/*.test.mjs
 ```
 
-The synthetic tests cover deterministic build output, `ranked-bars` colour pairs, ten panels, hidden variables, numeric/null contracts, shared sources 4 → 5/6, CSV parsing, file outputs, all ten scripts under populated/zero-row/no-frame data, the last-completed-hour projection and theme navigation under `/grafana` subpaths.
+The synthetic tests cover deterministic build output, `ranked-bars` colour pairs, ten panels, hidden variables, numeric/null contracts, shared sources 4 → 5/6, CSV parsing, file outputs, all ten scripts under populated/zero-row/no-frame data, the three extra charts (`tests/components.test.mjs`), the last-completed-hour projection and theme navigation under `/grafana` subpaths.
 
 The checker visits nested rows and requires explicit sample mappings for supported plugins. It awaits returned promises, invokes representative formatter callbacks and checks suspicious text/nonfinite option numbers. Missing samples and script exceptions fail. It runs **trusted local code with Node privileges**, not a sandbox for untrusted attachments. The DOM stub cannot validate full Handlebars, CSS/layout, actual Grafana/plugin APIs, timers, interactions or all callback parameters. Optional undefined properties are allowed; suspicious literal text can be a false positive. Diagnose such failures with a targeted fixture or real browser evidence rather than suppressing them.
 

@@ -33,6 +33,34 @@
 - **Labels instead of legends:** use `markPoint` with a 1 px symbol at the last point, with a text label.
 - **"Now":** use a `markLine` at the last completed hour and an `effectScatter` ripple on the last point.
 - **Colour by meaning in JS** (regex on the category name, mapped to palette keys), not from a SQL colour column.
+- **Click a chart to filter.** `getOption` runs on every refresh, so call `context.panel.chart.off('click')` before `on('click', …)`, or the handlers pile up and one click sets the variable many times. Set the variable with `context.grafana.locationService.partial({'var-x': v}, true)` (see `dumbbell.js`).
+- **Custom series** (`type: 'custom'`, `renderItem`): clip the shapes you draw to `params.coordSys` yourself; with a zoomed axis they otherwise draw outside the grid. For many lanes (a Gantt of runs, say), add a `dataZoom` slider on the category axis that shows only the lanes that fit.
+- **Maps.** `context.echarts.registerMap(name, { svg })` takes an inline SVG whose shapes carry `name` attributes. Register once (`if (!context.echarts.getMap(name))`), because `getOption` runs on every refresh. Use a diverging palette centred on 0 (or on 100 for an index) for changes, and a sequential or log scale for volumes.
+
+## One query, several panels
+
+- **Split one result by a `Part` column.** Return one long table where a `Part` column says which panel a row belongs to (`'H'` = 24 hourly rows, `'S'` = status rows), and point the other panels at it with `-- Dashboard --`. Each chart keeps its own rows with a small helper:
+  ```js
+  const PF = (o, part) => { if (!part || !o.Part) return o; const ix = []; o.Part.forEach((p, i) => { if (p === part) ix.push(i); });
+    const r = {}; Object.keys(o).forEach((k) => { r[k] = ix.map((i) => o[k][i]); }); return r; };
+  const d = PF(FB('Part'), 'H');
+  ```
+  Columns a part doesn't use are null in its rows. Put KPI values on every row as `k_*` columns, and read them in a Business Text template with `{{#with data.[0]}} … {{/with}}`.
+- **A slow value for a fast card.** When a card needs a number from a slower panel (a rate whose denominator comes from another source), let the slow panel publish it with the key of the current view (`window.__gxRate = { key, value }` plus `window.dispatchEvent(new Event('gx-rate'))`). The card shows `…` until a value with its own key arrives, and looks its element up again on every fill, because Business Text may have redrawn it.
+
+## Keeping the last numbers while a query runs
+
+Grafana 13 does not draw a panel until its first query returns, so a reload of a slow dashboard shows empty panels for seconds. The fix that worked on a live dashboard:
+
+- Each panel, once drawn with real data, saves its frames and a snapshot of how it looks in `localStorage`: a chart through `context.panel.chart.getDataURL({ type: 'png' })`, a Business Text panel as the `outerHTML` of its content (looked up in the page, since the plugin redraws it), with its position inside the panel.
+- Key every entry by **the view**: the variable values Grafana runs the queries with (`context.grafana.replaceVariables('${a}|${b}')`, not the URL, which Grafana rewrites after load) plus today's date, and drop entries of earlier days on every write.
+- The first panel (whose query returns first) runs a 250 ms interval that lays each saved snapshot over its still-empty panel (`[data-viz-panel-key="panel-<id>"]`, below the header) and removes it as soon as the panel draws anything of its own. Stop the interval after a few minutes.
+- An ECharts panel with no rows yet can draw from its saved frames instead of `EMPTY()`.
+- Test it by loading the dashboard, reloading it and capturing a few seconds later (the workflow repo's `screenshot.mjs` has `SHOT_RELOAD`).
+
+## Business Text redraws
+
+- **Never write into the template's own nodes on every render** if a `MutationObserver` on the same panel repaints them: the paint triggers the observer and you get a redraw loop. For in-panel tabs and search, keep the state outside the content: an attribute on the panel `<section>` (CSS hides the rows that don't match and underlines the tab), and a `<style>` in `<head>` for the search filter. Restore an input's value as a property, not by rewriting the DOM.
 
 ## Run-rate projection
 

@@ -47,6 +47,8 @@ body.gx-on [data-testid="data-testid dashboard controls"] { background: transpar
 .gx-tabs button { all: unset; cursor: pointer; padding: 3px 0 5px; font: 500 13px var(--gx-sans); color: var(--gx-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; transition: color .15s, border-color .15s; }
 .gx-tabs button:hover { color: var(--gx-ink); }
 .gx-tabs button.on { color: var(--gx-ink); border-bottom-color: var(--gx-accent); }
+.gx-sel { font: 500 12.5px var(--gx-sans); cursor: pointer; margin-bottom: 4px; }
+.gx-sel:focus { outline: 1px solid var(--gx-accent); }
 
 /* KPI cards */
 .gx-kpis { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; height: 100%; }

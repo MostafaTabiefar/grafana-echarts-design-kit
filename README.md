@@ -42,7 +42,8 @@ Apache ECharts, and Grafana's own table.
 | 🎯 | **Target bullets** | Attainment on a 0–125 % track with a 100 % tick and ≥90 / 70–90 / <70 % colour bands |
 | 🍩 | **Donut** | The hero share in the middle and an aligned value + share legend |
 | 📊 | **Ranked bars** | Share bars coloured by meaning, with the long tail folded into "Other (n)" |
-| 🗂️ | **Filter tabs** | Underline tabs inside the dashboard that drive hidden dashboard variables |
+| 🗂️ | **Filter tabs** | Underline tabs and dropdowns inside the dashboard that drive hidden dashboard variables |
+| 🔀 | **Extra charts** | Sankey flow, 100 % stacked bars and before → now dumbbells with click-to-filter (not in the demo; tested on synthetic data) |
 | 🟢 | **Header and freshness pill** | Title, period, filters in effect and a LIVE / late / stale pill driven by the data's lag |
 | 🎨 | **Scoped theme** | Restyles Grafana's own chrome and page background only while this dashboard is open |
 
@@ -101,12 +102,13 @@ Try it in about two minutes, with no database:
 |---|---|
 | [`theme/theme.css`](theme/theme.css) | Design tokens (`--gx-*`), Grafana chrome overrides scoped to `body.gx-on`, KPI cards, bullets, tabs, pill, notes |
 | [`theme/inject-theme.js`](theme/inject-theme.js) | Header `afterRender`: injects the CSS, toggles `body.gx-on` on navigation, paints the page background, makes "bare" panels transparent |
-| [`theme/filters.js`](theme/filters.js) | Underline tabs that drive **hidden** dashboard variables through `locationService.partial` |
+| [`theme/filters.js`](theme/filters.js) | Underline tabs and `<select>` dropdowns that drive **hidden** dashboard variables through `locationService.partial` |
 | [`theme/countup.js`](theme/countup.js) | Numbers that changed since the last refresh animate and flash green or red |
 | [`panels/echarts/prelude.js`](panels/echarts/prelude.js) | Shared helpers: frame readers `F()` and `FB()`, palette `C`, axis and tooltip styles, `fmt0`, `EMPTY()` |
 | [`panels/echarts/trend-vs-target.js`](panels/echarts/trend-vs-target.js) | Cumulative actual vs target, per-hour bars, now marker, run-rate projection, end-of-line labels |
 | [`panels/echarts/donut.js`](panels/echarts/donut.js) | Donut with the hero share in the middle and an aligned legend |
 | [`panels/echarts/ranked-bars.js`](panels/echarts/ranked-bars.js) | Share bars coloured by meaning, tail folded into "Other (n)" |
+| [`panels/echarts/sankey.js`](panels/echarts/sankey.js), [`stacked-100.js`](panels/echarts/stacked-100.js), [`dumbbell.js`](panels/echarts/dumbbell.js) | Extra charts: flow between steps, part-of-whole per group, biggest changes between two periods |
 | [`panels/business-text/`](panels/business-text/kpi-cards.html) | Header, filter bar, KPI cards and footer templates, and the target bullets |
 | [`build/demo-spec.json`](build/demo-spec.json) | Demo layout, variables, synthetic CSV data and the asset binding of every panel |
 | [`build/build_demo.mjs`](build/build_demo.mjs) | Assembles the assets into dashboard JSON, synthetic samples and a build manifest |
@@ -117,7 +119,7 @@ Try it in about two minutes, with no database:
 | [`docs/design-system.md`](docs/design-system.md) | Tokens, visual grammar and layout grid |
 | [`docs/techniques.md`](docs/techniques.md) | How each trick works, with the gotchas |
 | [`docs/validation.md`](docs/validation.md) | What the offline checks cover, and what still needs a real Grafana |
-| [`docs/lessons-learned.md`](docs/lessons-learned.md) | 37 lessons from a live production dashboard: freshness, midnight, partial buckets, number formats, card wording |
+| [`docs/lessons-learned.md`](docs/lessons-learned.md) | 42 lessons from a live production dashboard: freshness, midnight, partial buckets, number formats, card wording |
 | [`AGENTS.md`](AGENTS.md) | Instructions for every AI tool, in one file |
 | [`ai/`](ai/context-lite.md) | The kit packed into single files for chat apps, APIs and local models |
 

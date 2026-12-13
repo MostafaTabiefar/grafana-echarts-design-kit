@@ -55,3 +55,13 @@ Each lesson gives what went wrong and the rule that fixed it. Read this file bef
 35. **A rebuild changed the dashboards.** The builder read the API's current columns, so a rebuild on a different day produced different JSON. Record the columns once (a columns file) and build from that file by default.
 36. **Hide a page without deleting it.** Keep a set of hidden pages in the build: they are not built and not linked from the tab bar, and the deploy removes them from Grafana. Their code stays, ready to come back.
 37. **Deploys emptied the dashboards for a minute.** Roll the backend out start-first (the new instance starts before the old one stops), and let a new instance take the last good results from the old one or from storage before it serves.
+
+## Later additions
+
+From the same stack on more dashboards: a sales comparison, an outage-impact estimate and job-monitoring pages.
+
+38. **A chart filtered the dashboard several times per click.** `getOption` runs on every refresh, and each run added another click handler. Call `chart.off('click')` before `chart.on('click', …)`.
+39. **Reloads showed empty panels for seconds.** Grafana 13 mounts a panel only when its first query returns. Keep each panel's last result and a snapshot of it per view and per day, lay the snapshot over the empty panel from the fastest panel, and remove it when the panel draws (`docs/techniques.md`, "Keeping the last numbers").
+40. **The cache served the wrong filter right after a load.** Grafana rewrites the URL after the dashboard loads, so a cache key built from the URL missed. Build it from `replaceVariables` (the values the queries really use), plus the date.
+41. **A list panel kept redrawing itself.** Its script wrote into the template, and an observer that repainted the template fired on that write. Keep tab and search state outside the content (a `<section>` attribute, a `<style>` in `<head>`).
+42. **A `<select>` filter was squeezed to a sliver on first load.** The filter panel rendered before the header had injected the theme. Give the select its size inline.

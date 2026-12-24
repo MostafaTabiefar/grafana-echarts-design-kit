@@ -199,6 +199,14 @@ sample data and on empty data.
 If this kit helped you build a better dashboard, please give the repository a ⭐ so other Grafana
 users can find it.
 
+## Install the agent skill
+
+```bash
+npx skills add MostafaTabiefar/grafana-echarts-design-kit
+```
+
+This adds the skill to Claude Code, Codex, Cursor, Gemini CLI or another agent through the open [skills CLI](https://skills.sh). The skill uses this repository's tools and docs, so also clone the repository (`git clone https://github.com/MostafaTabiefar/grafana-echarts-design-kit`) and open your agent in that folder.
+
 ## License
 
 Released under the [MIT License](LICENSE).
